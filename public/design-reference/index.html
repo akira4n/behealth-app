@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeHealth — Keseimbangan Hidup Digital Sehari-hari</title>
+  <meta name="description" content="BeHealth membantu kamu menjaga kesehatan mata, tubuh, asupan air, dan ketenangan pikiran setiap hari tanpa rasa terbebani." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ====================================================================
+       HEADER NAVBAR
+       ==================================================================== -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#beranda" class="brand-logo" aria-label="BeHealth Beranda">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="#10B981" stroke="#059669" stroke-width="2" />
+            <circle cx="18" cy="18" r="8.5" stroke="#FFFFFF" stroke-width="2" />
+            <ellipse cx="18" cy="18" rx="4" ry="8.5" stroke="#FFFFFF" stroke-width="1.8" />
+            <line x1="9.5" y1="18" x2="26.5" y2="18" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle cx="24" cy="11" r="2.8" fill="#FF9600" stroke="#FFFFFF" stroke-width="1.4" />
+          </svg>
+        </span>
+        <span class="brand-word">BeHealth</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="nav-login-btn" data-open-modal="authModal">Masuk</button>
+        <button type="button" class="btn btn-primary btn-sm" data-open-modal="onboardModal">Mulai Gratis</button>
+        <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Buka menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="dashboard.html" class="drawer-link">Dashboard</a>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-white" data-open-modal="authModal">Masuk</button>
+        <button type="button" class="btn btn-primary" data-open-modal="onboardModal">Mulai Gratis</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         SECTION 1: HERO — CENTERED COPY + 4 POINTER BUTTONS + DOTTED EARTH
+         ==================================================================== -->
+    <section id="beranda" class="hero-section">
+      <!-- Soft Pastel Ambient Glows + Architectural Dot Grid -->
+      <div class="hero-ambient-glow" aria-hidden="true"></div>
+
+      <div class="wrap hero-stage hero-banner-grid">
+        <!-- Left (~40%): Clean Punchy Hero Copy & CTAs -->
+        <div class="hero-copy-col">
+          <h1 class="hero-title">
+            <span class="hero-title-accent">Seimbang<svg class="title-underline" viewBox="0 0 220 14" fill="none" aria-hidden="true"><path d="M4 10C58 3 148 2 216 9" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" /></svg></span>
+            di depan layar.
+          </h1>
+          <p class="hero-subtitle">
+            Fokus, gerak, hidrasi, dan tenang dalam satu ritme harian.
+            <strong class="hero-motto-inline">Lakukan, biasakan, pamerkan!</strong>
+          </p>
+
+          <div class="hero-cta-group">
+            <button type="button" class="btn btn-primary" data-open-modal="onboardModal">Mulai Gratis &rarr;</button>
+            <a href="#fitur" class="btn btn-hero-ghost">Lihat Fitur</a>
+          </div>
+        </div>
+
+        <!-- Right (~60%): BeHealth Identity Stage — Human Mascot + 360° Revolving Glass Orbs -->
+        <div class="hero-identity-stage" role="group" aria-label="4 Pilar BeHealth berotasi mengelilingi pengguna">
+          <!-- Luminous Orbital Rings -->
+          <svg class="identity-orbits-svg" viewBox="0 0 640 460" fill="none" aria-hidden="true">
+            <circle cx="320" cy="230" r="205" stroke="#10B981" stroke-opacity="0.20" stroke-width="1.5" stroke-dasharray="6 10" />
+            <ellipse cx="320" cy="230" rx="265" ry="142" transform="rotate(-14 320 230)" stroke="#10B981" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="7 10" />
+            <ellipse cx="320" cy="230" rx="255" ry="136" transform="rotate(16 320 230)" stroke="#0EA5E9" stroke-opacity="0.20" stroke-width="1.5" stroke-dasharray="5 10" />
+            <circle cx="320" cy="230" r="150" stroke="#8B5CF6" stroke-opacity="0.18" stroke-width="1.2" stroke-dasharray="3 10" />
+          </svg>
+
+          <!-- 3D Rotating Earth Directly Beneath the Levitating Human -->
+          <div class="hero-globe-wrap">
+            <canvas id="heroGlobeCanvas" aria-label="Bumi 3D interaktif BeHealth"></canvas>
+          </div>
+
+          <!-- Central Stylized Human Character ("Orang-orangan" Levitating Above Earth) -->
+          <div class="hero-mascot-wrap" aria-hidden="true">
+            <svg class="hero-mascot-svg" viewBox="0 0 280 300" fill="none">
+              <defs>
+                <linearGradient id="bhHoodie" x1="70" y1="130" x2="210" y2="250" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#34D399" />
+                  <stop offset="100%" stop-color="#059669" />
+                </linearGradient>
+                <linearGradient id="bhSkin" x1="110" y1="60" x2="170" y2="140" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FDE2C8" />
+                  <stop offset="100%" stop-color="#F6C8A0" />
+                </linearGradient>
+                <linearGradient id="bhPants" x1="80" y1="220" x2="200" y2="265" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1E293B" />
+                  <stop offset="100%" stop-color="#0F172A" />
+                </linearGradient>
+              </defs>
+
+              <!-- Soft Emerald Levitation Aura -->
+              <ellipse cx="140" cy="274" rx="72" ry="11" fill="#34D399" fill-opacity="0.22" />
+
+              <!-- Cross-legged / Calm Seated Base -->
+              <path d="M78 232C78 214 98 206 140 206C182 206 202 214 202 232C202 250 176 258 140 258C104 258 78 250 78 232Z" fill="url(#bhPants)" />
+              <path d="M96 236C110 226 128 228 140 236C152 228 170 226 184 236" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Cozy Emerald-Mint Hoodie Torso -->
+              <path d="M92 162C92 140 112 130 140 130C168 130 188 140 188 162L194 218C194 226 186 232 178 232H102C94 232 86 226 86 218L92 162Z" fill="url(#bhHoodie)" />
+              <!-- Hoodie Collar & Drawstrings -->
+              <path d="M116 134C122 146 131 152 140 152C149 152 158 146 164 134" stroke="#A7F3D0" stroke-width="4" stroke-linecap="round" />
+              <line x1="132" y1="150" x2="130" y2="174" stroke="#ECFDF5" stroke-width="3" stroke-linecap="round" />
+              <line x1="148" y1="150" x2="150" y2="174" stroke="#ECFDF5" stroke-width="3" stroke-linecap="round" />
+              <!-- Subtle BeHealth Leaf Emblem on Chest -->
+              <circle cx="140" cy="186" r="14" fill="#FFFFFF" fill-opacity="0.22" />
+              <path d="M140 178C145 182 146 188 140 194C134 188 135 182 140 178Z" fill="#FFFFFF" />
+
+              <!-- Left & Right Arms: Resting vs Upward U-Shaped Wave & Flex Poses -->
+              <g class="mascot-arm arm-left-rest">
+                <path d="M94 152C72 164 62 184 70 202C75 212 88 214 96 206" stroke="#10B981" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="96" cy="205" r="9" fill="url(#bhSkin)" />
+              </g>
+              <g class="mascot-arm arm-left-up">
+                <path d="M94 152 Q66 174 56 122" stroke="#10B981" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="56" cy="118" r="9" fill="url(#bhSkin)" />
+              </g>
+              <g class="mascot-arm arm-right-rest">
+                <path d="M186 152C208 164 218 184 210 202C205 212 192 214 184 206" stroke="#10B981" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="184" cy="205" r="9" fill="url(#bhSkin)" />
+              </g>
+              <g class="mascot-arm arm-right-up">
+                <path d="M186 152 Q214 174 224 122" stroke="#10B981" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="224" cy="118" r="9" fill="url(#bhSkin)" />
+              </g>
+
+              <g class="mascot-head-group">
+                <!-- Neck -->
+                <rect x="129" y="114" width="22" height="22" rx="10" fill="#F1BA8E" />
+
+                <!-- Head -->
+                <circle cx="140" cy="86" r="40" fill="url(#bhSkin)" />
+                <!-- Ears -->
+                <circle cx="99" cy="90" r="8" fill="#F1BA8E" />
+                <circle cx="181" cy="90" r="8" fill="#F1BA8E" />
+
+                <!-- Friendly Modern Hair -->
+                <path d="M99 82C99 54 118 38 142 38C166 38 182 54 182 80C172 68 158 64 140 66C124 68 110 72 99 82Z" fill="#1E293B" />
+                <path d="M114 48C124 40 144 38 158 46" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+
+                <!-- Friendly Round Glasses -->
+                <circle cx="124" cy="88" r="11" fill="#FFFFFF" fill-opacity="0.35" stroke="#1E293B" stroke-width="2.6" />
+                <circle cx="156" cy="88" r="11" fill="#FFFFFF" fill-opacity="0.35" stroke="#1E293B" stroke-width="2.6" />
+                <line x1="135" y1="88" x2="145" y2="88" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round" />
+
+                <!-- Calm Happy Eyes & Warm Smile -->
+                <circle cx="124" cy="88" r="3" fill="#1E293B" />
+                <circle cx="156" cy="88" r="3" fill="#1E293B" />
+                <circle cx="111" cy="98" r="5" fill="#FB7185" fill-opacity="0.28" />
+                <circle cx="169" cy="98" r="5" fill="#FB7185" fill-opacity="0.28" />
+                <path d="M131 103C136 109 144 109 149 103" stroke="#9A3412" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- 4 Interactive Revolving Glassmorphic Orbs (Digital, Fuel, Body, Soul) -->
+          <div class="orb-orbit-track">
+            <button type="button" class="orbit-orb orb-digital" data-jump-tab="mata" aria-label="Buka pilar Digital">
+              <span class="orbit-orb-inner">
+                <span class="orb-sphere">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2.5 12C4.8 7.8 8.2 6 12 6C15.8 6 19.2 7.8 21.5 12C19.2 16.2 15.8 18 12 18C8.2 18 4.8 16.2 2.5 12Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+                    <circle cx="12" cy="12" r="3" fill="#FFFFFF" />
+                  </svg>
+                </span>
+                <span class="orb-label">Digital</span>
+              </span>
+            </button>
+
+            <button type="button" class="orbit-orb orb-fuel" data-jump-tab="nutrisi" aria-label="Buka pilar Fuel">
+              <span class="orbit-orb-inner">
+                <span class="orb-sphere">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3.5C12 3.5 6 10.5 6 14.5C6 18 8.7 20.5 12 20.5C15.3 20.5 18 18 18 14.5C18 10.5 12 3.5 12 3.5Z" fill="#FFFFFF" />
+                  </svg>
+                </span>
+                <span class="orb-label">Fuel</span>
+              </span>
+            </button>
+
+            <button type="button" class="orbit-orb orb-body" data-jump-tab="tubuh" aria-label="Buka pilar Body">
+              <span class="orbit-orb-inner">
+                <span class="orb-sphere">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M13.5 3L6 13.5H11.5L10 21L18 10.5H12.5L13.5 3Z" fill="#FFFFFF" />
+                  </svg>
+                </span>
+                <span class="orb-label">Body</span>
+              </span>
+            </button>
+
+            <button type="button" class="orbit-orb orb-soul" data-jump-tab="pikiran" aria-label="Buka pilar Soul">
+              <span class="orbit-orb-inner">
+                <span class="orb-sphere">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3C13.2 8.8 15.2 10.8 21 12C15.2 13.2 13.2 15.2 12 21C10.8 15.2 8.8 13.2 3 12C8.8 10.8 10.8 8.8 12 3Z" fill="#FFFFFF" />
+                  </svg>
+                </span>
+                <span class="orb-label">Soul</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- 2 Subtle Floating Product Micro-Widgets -->
+          <div class="hero-float-chip chip-streak" aria-hidden="true">
+            <span class="chip-badge-icon chip-amber">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3C12 3 17 8 17 13C17 16.5 14.8 19.5 12 19.5C9.2 19.5 7 16.5 7 13C7 10.5 8.5 8 10 6.5C10 8.5 11.2 9.5 12 9.5C12.5 7.5 12 3 12 3Z" fill="#FF9600" />
+              </svg>
+            </span>
+            <span class="chip-text">
+              <strong>Nyalakan Api Mu</strong>
+              <small>Jaga Streak Setiap Hari</small>
+            </span>
+          </div>
+
+          <a href="#bagikan" class="hero-float-chip chip-eye" aria-label="Lihat fitur Bagikan ke Story">
+            <span class="chip-badge-icon chip-blue">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 12V19C4 19.6 4.4 20 5 20H19C19.6 20 20 19.6 20 19V12" stroke="#1CB0F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M12 15V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="#1CB0F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="chip-text">
+              <strong>Pamerin Hidup Sehat Lo</strong>
+              <small>Lakukan, Biasakan, Pamerkan!</small>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         LIVE PRODUCT PREVIEW STRIP (3 INTERACTIVE CARDS)
+         ==================================================================== -->
+    <section id="pratinjau" class="preview-strip-section" aria-label="Pratinjau produk BeHealth">
+      <div class="wrap">
+        <div class="preview-strip-head">
+          <span class="pill-tag tag-emerald">Pratinjau Interaktif</span>
+          <h2>Coba langsung ritme harianmu</h2>
+        </div>
+
+        <div class="hero-cards-peek">
+        <!-- Left Card: Eye Break 20s -->
+        <button type="button" class="peek-card peek-left" data-open-modal="eyeModal">
+          <div class="peek-card-head">
+            <span class="pill-tag tag-blue">Fokus &amp; Mata</span>
+            <span class="peek-mini-badge">Klik Uji</span>
+          </div>
+          <strong class="peek-card-title">Jeda Mata 20 Detik</strong>
+          <div class="peek-eye-readout">00:20</div>
+          <div class="progress-track peek-mini-track">
+            <div class="progress-fill fill-emerald" style="width: 80%;"></div>
+          </div>
+          <span class="peek-card-sub">Istirahatkan mata tiap 20 menit</span>
+        </button>
+
+        <!-- Center Card: Daily Rhythm 4 Pillars -->
+        <div class="peek-card peek-center">
+          <div class="peek-card-head">
+            <strong class="peek-card-title">Ritme Hari Ini</strong>
+            <span class="status-badge badge-emerald" id="heroPeekBadge">2/4 Aman</span>
+          </div>
+
+          <div class="peek-checklist" role="group" aria-label="Checklist kebiasaan harian">
+            <button type="button" class="peek-check-item active" data-peek-pillar="digital" aria-pressed="true">
+              <span class="peek-dot dot-digital"></span>
+              <span class="peek-name">Digital</span>
+              <span class="peek-tick" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="peek-check-item active" data-peek-pillar="body" aria-pressed="true">
+              <span class="peek-dot dot-body"></span>
+              <span class="peek-name">Body</span>
+              <span class="peek-tick" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="peek-check-item" data-peek-pillar="fuel" aria-pressed="false">
+              <span class="peek-dot dot-fuel"></span>
+              <span class="peek-name">Fuel</span>
+              <span class="peek-tick" aria-hidden="true">&#10003;</span>
+            </button>
+            <button type="button" class="peek-check-item" data-peek-pillar="soul" aria-pressed="false">
+              <span class="peek-dot dot-soul"></span>
+              <span class="peek-name">Soul</span>
+              <span class="peek-tick" aria-hidden="true">&#10003;</span>
+            </button>
+          </div>
+
+          <div class="progress-card peek-progress-box">
+            <div class="progress-track">
+              <div class="progress-fill fill-emerald" id="heroPeekBar" style="width: 50%;">
+                <span class="progress-star" aria-hidden="true">&#9733;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Card: Shareable Story Achievement Preview -->
+        <a href="#bagikan" class="peek-card peek-right" aria-label="Lihat Story pencapaian BeHealth">
+          <div class="peek-story-mock">
+            <div class="peek-story-head">
+              <strong>BeHealth</strong>
+              <span class="pill-tag tag-amber">Hari Sempurna</span>
+            </div>
+            <div class="peek-story-big">12 Hari Seimbang</div>
+            <div class="peek-story-stats">
+              <div><small>Fokus</small><strong>45m</strong></div>
+              <div><small>Gerak</small><strong>30m</strong></div>
+              <div><small>Air</small><strong>2L</strong></div>
+              <div><small>Baca</small><strong>10m</strong></div>
+            </div>
+          </div>
+        </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: WHY — EFEK DOMINO LAYAR (4 PILAR BERANTAI)
+         ==================================================================== -->
+    <section id="mengapa" class="section why-section">
+      <div class="wrap">
+        <div class="section-head-center">
+          <span class="pill-tag tag-amber">Kenapa Ini Penting</span>
+          <h2>Kenapa mantengin layar bikin capek seharian?</h2>
+          <p>Kelelahan layar diam-diam merembet ke mata, tubuh, dan kualitas tidur.</p>
+        </div>
+
+        <div class="why-chain-grid" role="group" aria-label="Efek domino kelelahan layar">
+          <button type="button" class="why-card why-digital" data-jump-tab="mata">
+            <div class="why-step-row">
+              <span class="why-idx">01</span>
+              <span class="why-pillar-name">Digital</span>
+            </div>
+            <h3>Layar Tanpa Jeda</h3>
+            <p>Scroll sebentar, tahu-tahu mata perih dan lupa waktu.</p>
+            <span class="why-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="why-card why-body" data-jump-tab="tubuh">
+            <div class="why-step-row">
+              <span class="why-idx">02</span>
+              <span class="why-pillar-name">Body</span>
+            </div>
+            <h3>Tubuh Kaku &amp; Lemas</h3>
+            <p>Duduk terlalu lama bikin leher tegang dan cepat lesu.</p>
+            <span class="why-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="why-card why-fuel" data-jump-tab="nutrisi">
+            <div class="why-step-row">
+              <span class="why-idx">03</span>
+              <span class="why-pillar-name">Fuel</span>
+            </div>
+            <h3>Makan &amp; Minum Asal</h3>
+            <p>Lupa minum air, lalu cari kopi atau manis biar melek.</p>
+            <span class="why-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+
+          <button type="button" class="why-card why-soul" data-jump-tab="pikiran">
+            <div class="why-step-row">
+              <span class="why-idx">04</span>
+              <span class="why-pillar-name">Soul</span>
+            </div>
+            <h3>Pikiran Tetap Ramai</h3>
+            <p>Susah tidur malam, besoknya bangun tetap terasa capek.</p>
+          </button>
+        </div>
+
+        <div class="why-bridge-strip">
+          <div>
+            <h3>Cukup mulai dari 2 kebiasaan ringan sehari.</h3>
+            <p>Putus rantai lelah ini pelan-pelan tanpa harus sempurna.</p>
+          </div>
+          <a href="#fitur" class="btn btn-amber">Lihat 4 Kebiasaan &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: TABBED CORE PRODUCT PILLARS SHOWCASE (Docker Style)
+         ==================================================================== -->
+    <section id="fitur" class="section section-surface">
+      <div class="wrap">
+        <div class="section-head-center">
+          <span class="pill-tag tag-emerald">Kebiasaan Harian</span>
+          <h2>Satu tempat untuk menjaga ritme harimu</h2>
+          <p>Pilih kebiasaan ringanmu hari ini—langsung klik tanpa bingung.</p>
+        </div>
+
+        <div class="tabs-bar" role="tablist" aria-label="Pilih pilar kebiasaan">
+          <button type="button" class="pillar-tab active" data-tab="mata" role="tab" aria-selected="true">Fokus &amp; Mata</button>
+          <button type="button" class="pillar-tab" data-tab="tubuh" role="tab" aria-selected="false">Gerak Tubuh</button>
+          <button type="button" class="pillar-tab" data-tab="nutrisi" role="tab" aria-selected="false">Air &amp; Nutrisi</button>
+          <button type="button" class="pillar-tab" data-tab="pikiran" role="tab" aria-selected="false">Tenangkan Pikiran</button>
+        </div>
+
+        <div class="showcase-card">
+          <!-- TAB 1: FOKUS & MATA -->
+          <div class="tab-panel active" id="panel-mata">
+            <div class="panel-copy">
+              <span class="pill-tag tag-blue">Fokus &amp; Mata</span>
+              <h3>Kerja lebih jernih tanpa mata perih</h3>
+              <p>BeHealth mengingatkanmu istirahat sejenak tiap 20 menit agar fokus tetap segar.</p>
+              <ul class="benefit-list">
+                <li>Jeda mata 20 detik yang lembut</li>
+                <li>Timer fokus fleksibel 15–90 menit</li>
+              </ul>
+              <button type="button" class="btn btn-primary" data-open-modal="eyeModal">Coba Jeda Mata 20 Detik &rarr;</button>
+            </div>
+
+            <div class="panel-visual">
+              <div class="ui-mockup">
+                <div class="mockup-head">
+                  <strong>Sesi Fokus Pagi</strong>
+                  <span class="status-badge badge-emerald">Aktif</span>
+                </div>
+                <p class="mockup-sub">30 Menit Tanpa Distraksi &bull; Jeda Mata Otomatis</p>
+                <div class="progress-card">
+                  <div class="progress-meta">
+                    <span>Progres Fokus</span>
+                    <strong>Level 3 &bull; 80% Selesai</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-emerald" style="width: 80%;">
+                      <span class="progress-star" aria-hidden="true">&#9733;</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mockup-row">
+                  <span>Jeda mata berikutnya</span>
+                  <strong>12 menit lagi</strong>
+                </div>
+                <button type="button" class="btn btn-violet btn-sm" data-open-modal="eyeModal" style="width:100%;">
+                  Mulai Jeda 20 Detik Sekarang
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: GERAK TUBUH -->
+          <div class="tab-panel" id="panel-tubuh">
+            <div class="panel-copy">
+              <span class="pill-tag tag-amber">Gerak Tubuh</span>
+              <h3>Lepas pegal setelah duduk lama</h3>
+              <p>Pilih gerakan ringan langsung dari kamar, ruang kerja, atau lapangan.</p>
+              <ul class="benefit-list">
+                <li>Pilihan gerak mulai 5 menit peregangan</li>
+                <li>Bebas atur aktivitas sesuai rutinitasmu</li>
+              </ul>
+              <button type="button" class="btn btn-amber" data-open-modal="onboardModal">Pilih Target Gerak &rarr;</button>
+            </div>
+
+            <div class="panel-visual">
+              <div class="ui-mockup">
+                <div class="mockup-head">
+                  <strong>Aktivitas Tubuh Hari Ini</strong>
+                  <span class="status-badge badge-amber">Fleksibel</span>
+                </div>
+                <p class="mockup-sub">Klik salah satu pilihan gerak di bawah ini:</p>
+                <div class="chip-select-group" id="bodyChipGroup">
+                  <button type="button" class="select-chip active" data-body-choice="Jalan Kaki 15 mnt" data-body-pct="60">Jalan Kaki 15 mnt</button>
+                  <button type="button" class="select-chip" data-body-choice="Peregangan 5 mnt" data-body-pct="45">Peregangan 5 mnt</button>
+                  <button type="button" class="select-chip" data-body-choice="Olahraga 30 mnt" data-body-pct="100">Olahraga 30 mnt</button>
+                </div>
+                <div class="progress-card">
+                  <div class="progress-meta">
+                    <span id="bodyChoiceLabel">Jalan Kaki 15 mnt</span>
+                    <strong id="bodyChoicePctLabel">60% Target</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-amber" id="bodyProgressFill" style="width: 60%;">
+                      <span class="progress-star" aria-hidden="true">&#9733;</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: AIR & NUTRISI -->
+          <div class="tab-panel" id="panel-nutrisi">
+            <div class="panel-copy">
+              <span class="pill-tag tag-emerald">Air &amp; Nutrisi</span>
+              <h3>Catat minum air dalam sekali ketuk</h3>
+              <p>Jaga hidrasi dan pola makan lebih sadar tanpa form diet yang ribet.</p>
+              <ul class="benefit-list">
+                <li>Penghitung gelas air instan</li>
+                <li>Bantu energi stabil sepanjang hari</li>
+              </ul>
+              <button type="button" class="btn btn-primary" id="heroHydrateTrigger">Coba Ketuk +1 Gelas</button>
+            </div>
+
+            <div class="panel-visual">
+              <div class="ui-mockup">
+                <div class="mockup-head">
+                  <strong>Hidrasi Harian</strong>
+                  <span class="status-badge badge-emerald" id="waterBadge">5 / 8 Gelas</span>
+                </div>
+                <p class="mockup-sub">Target 2 Liter air putih hari ini</p>
+                <div class="progress-card">
+                  <div class="progress-meta">
+                    <span>Asupan Air</span>
+                    <strong id="waterPercentText">63% Selesai</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-emerald" id="waterProgressFill" style="width: 62.5%;">
+                      <span class="progress-star" aria-hidden="true">&#9733;</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mockup-row">
+                  <span>Kebiasaan makan sehat</span>
+                  <strong>Sayur &amp; Protein &check;</strong>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="addWaterBtn" style="width:100%;">
+                  +1 Gelas Air Putih
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: TENANGKAN PIKIRAN -->
+          <div class="tab-panel" id="panel-pikiran">
+            <div class="panel-copy">
+              <span class="pill-tag tag-violet">Tenangkan Pikiran</span>
+              <h3>Tutup hari dengan kepala lebih lega</h3>
+              <p>Baca 10 menit atau tulis 1 kalimat refleksi pribadi sebelum tidur.</p>
+              <ul class="benefit-list">
+                <li>Bebas sesuaikan bacaan sesuai minatmu</li>
+                <li>Catatan pribadi tersimpan aman untukmu</li>
+              </ul>
+              <button type="button" class="btn btn-violet" data-open-modal="onboardModal">Atur Kebiasaan Malam &rarr;</button>
+            </div>
+
+            <div class="panel-visual">
+              <div class="ui-mockup">
+                <div class="mockup-head">
+                  <strong>Refleksi Sebelum Tidur</strong>
+                  <span class="status-badge badge-violet">Privat</span>
+                </div>
+                <p class="mockup-sub">Baca Buku 10 Menit &bull; 1 Baris Catatan</p>
+                <div class="quote-box">
+                  <p>"Berhenti menatap layar 30 menit sebelum tidur bikin kepala jauh lebih ringan."</p>
+                  <span class="lock-pill">Terkunci hanya untuk kamu</span>
+                </div>
+                <div class="progress-card">
+                  <div class="progress-meta">
+                    <span>Ketenangan Malam</span>
+                    <strong>10 / 10 Menit Selesai</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-violet" style="width: 100%;">
+                      <span class="progress-star" aria-hidden="true">&#9733;</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: ALTERNATING 2-COLUMN FEATURE HIGHLIGHTS (Docker Style)
+         ==================================================================== -->
+    <section id="cara-kerja" class="section">
+      <div class="wrap">
+        <!-- Row A: Visual Left, Copy Right -->
+        <div class="feature-row">
+          <div class="feature-visual">
+            <div class="tactile-card streak-card">
+              <div class="streak-top">
+                <span class="pill-tag tag-amber">Aturan Anti-Stres</span>
+                <span class="streak-count">12 Hari Konsisten</span>
+              </div>
+              <div class="streak-modes">
+                <div class="mode-box mode-safe">
+                  <strong>2 / 4 Kebiasaan</strong>
+                  <span>Streak Tetap Aman</span>
+                  <p>Cukup tuntaskan 2 hal di hari yang sibuk.</p>
+                </div>
+                <div class="mode-box mode-golden">
+                  <strong>4 / 4 Kebiasaan</strong>
+                  <span>Hari Sempurna</span>
+                  <p>Buka kartu spesial saat semua beres!</p>
+                </div>
+              </div>
+              <div class="rest-ticket">
+                <span>Tiket Hari Istirahat</span>
+                <strong>Gratis tiap 5 hari &bull; 2 Tiket Tersedia</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-copy">
+            <span class="pill-tag tag-emerald">Konsisten Tanpa Tekanan</span>
+            <h2>Tetap konsisten tanpa stres</h2>
+            <p>
+              Cukup tuntaskan <strong>2 dari 4 kebiasaan</strong> tiap hari agar progresmu tetap aman.
+            </p>
+            <ul class="benefit-list">
+              <li><strong>2/4 sudah cukup</strong> di hari yang sibuk</li>
+              <li><strong>Bonus tiket istirahat</strong> gratis tiap 5 hari konsisten</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Row B: Copy Left, Visual Right -->
+        <div class="feature-row reverse" id="bagikan">
+          <div class="feature-copy">
+            <span class="pill-tag tag-violet">Bagikan Pencapaianmu</span>
+            <h2>Bagikan pencapaian sehatmu ke Story</h2>
+            <p>
+              Ubah progres harianmu menjadi kartu Story vertikal yang estetik dalam sekali ketuk.
+            </p>
+            <ul class="benefit-list">
+              <li><strong>Langsung pas</strong> untuk Instagram Story, WhatsApp, &amp; TikTok</li>
+              <li><strong>Saklar privasi:</strong> Sembunyikan catatan pribadi sebelum dibagikan</li>
+            </ul>
+          </div>
+
+          <div class="feature-visual">
+            <div class="tactile-card share-studio-card">
+              <div class="share-controls">
+                <div class="share-mode-tabs">
+                  <button type="button" class="mini-tab active" data-share="sticker">Story Pencapaian</button>
+                  <button type="button" class="mini-tab" data-share="receipt">Story Ringkasan</button>
+                </div>
+                <label class="privacy-check">
+                  <input type="checkbox" id="privacyCheck" />
+                  <span>Sembunyikan catatan pribadi</span>
+                </label>
+              </div>
+
+              <!-- Preview 1: Portrait Shareable Story -->
+              <div class="share-preview active" id="previewSticker">
+                <div class="story-photo-mock">
+                  <div class="story-bars" aria-hidden="true">
+                    <span class="s-bar active"></span>
+                    <span class="s-bar"></span>
+                    <span class="s-bar"></span>
+                  </div>
+                  <div class="story-top-meta">
+                    <strong>BeHealth</strong>
+                    <span class="pill-tag tag-amber">Hari Sempurna</span>
+                  </div>
+                  <div class="story-sticker">
+                    <span class="story-hint">Pencapaian Hari Ini</span>
+                    <div class="sticker-big">12 Hari Seimbang</div>
+                    <div class="sticker-stats">
+                      <div><small>Fokus</small><strong>45m</strong></div>
+                      <div><small>Gerak</small><strong>30m</strong></div>
+                      <div><small>Air</small><strong>2.0L</strong></div>
+                      <div><small>Baca</small><strong>10m</strong></div>
+                    </div>
+                    <p class="private-note-item" data-secret-note>"Lebih tenang karena berhenti scroll sebelum tidur."</p>
+                  </div>
+                  <span class="story-footer-tag">Bagikan ke Story kamu</span>
+                </div>
+              </div>
+
+              <!-- Preview 2: Daily Receipt -->
+              <div class="share-preview" id="previewReceipt">
+                <div class="receipt-paper">
+                  <div class="receipt-header">
+                    <strong>CATATAN HARIAN BEHEALTH</strong>
+                    <span>@raka &bull; HARI KE-12</span>
+                  </div>
+                  <div class="receipt-line"><span>Fokus &amp; Jaga Mata</span><span>45 Menit</span></div>
+                  <div class="receipt-line"><span>Main Futsal Sore</span><span>30 Menit</span></div>
+                  <div class="receipt-line"><span>Minum Air Putih</span><span>2.0 Liter</span></div>
+                  <div class="receipt-line"><span>Baca Buku Malam</span><span>10 Menit</span></div>
+                  <div class="receipt-total"><span>STATUS HARI INI</span><span>4/4 SEMPURNA</span></div>
+                  <p class="receipt-secret private-note-item" data-secret-note>Catatan: "Pikiran jauh lebih lega malam ini."</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5: CERITA PENGGUNA (Docker Customer Stories Style)
+         ==================================================================== -->
+    <section id="cerita" class="section section-surface">
+      <div class="wrap">
+        <div class="section-head-center">
+          <span class="pill-tag tag-amber">Cerita Pengguna</span>
+          <h2>Lebih ringan dijalani setiap hari</h2>
+          <p>Cerita singkat mereka yang mulai menjaga ritme harian.</p>
+        </div>
+
+        <div class="stories-grid">
+          <article class="tactile-card story-card">
+            <div class="story-quote">
+              "Tiap 20 menit diingetin istirahat mata, terus Story pencapaiannya seru buat dibagiin pas selesai nugas."
+            </div>
+            <div class="story-author">
+              <span class="avatar av-emerald">RK</span>
+              <div>
+                <strong>Raka</strong>
+                <span>Mahasiswa, 21 th</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="tactile-card story-card">
+            <div class="story-quote">
+              "Nggak maksa sempurna. Pas kerjaan numpuk, cukup selesaiin 2 kebiasaan saja progresku tetap aman."
+            </div>
+            <div class="story-author">
+              <span class="avatar av-violet">ND</span>
+              <div>
+                <strong>Nadia</strong>
+                <span>Desainer, 24 th</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="tactile-card story-card">
+            <div class="story-quote">
+              "Mulainya cepat banget, cuma 15 detik. Peregangan 5 menit di kursi ampuh ngurangin pegal."
+            </div>
+            <div class="story-author">
+              <span class="avatar av-amber">BM</span>
+              <div>
+                <strong>Bima</strong>
+                <span>Pekerja Remote, 26 th</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 6: FAQ — PERTANYAAN YANG SERING DITANYAKAN
+         ==================================================================== -->
+    <section id="faq" class="section faq-section">
+      <div class="wrap">
+        <div class="section-head-center">
+          <span class="pill-tag tag-violet">Tanya Jawab</span>
+          <h2>Pertanyaan yang Sering Ditanyakan</h2>
+          <p>Jawaban singkat sebelum mulai bersama BeHealth.</p>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <article class="faq-item open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>Apakah semua fitur BeHealth gratis?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Ya, 100% gratis! Seluruh kebiasaan harian, pengingat jeda mata, tiket istirahat, dan kartu Story pencapaian bisa langsung dipakai tanpa biaya.</p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Kalau bolong sehari, apakah progresku hangus?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" hidden>
+              <p>Tidak. Cukup selesaikan 2 dari 4 kebiasaan agar ritmemu tetap aman, ditambah 1 tiket hari istirahat gratis tiap 5 hari konsisten.</p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Apakah harus mengunduh aplikasi besar dulu?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" hidden>
+              <p>Tidak perlu. Langsung buka dari browser HP atau laptop dan atur target kebiasaanmu dalam 15 detik.</p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Apakah catatan pribadiku aman?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" hidden>
+              <p>Semua catatan refleksi hanya untuk dirimu. Kamu juga bisa menyalakan saklar privasi sebelum membagikan Story pencapaian.</p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Bagaimana cara kerja jeda mata 20-20-20?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" hidden>
+              <p>Tiap 20 menit di depan layar, BeHealth mengajakmu melihat objek jauh selama 20 detik agar otot mata kembali rileks.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 7: BOTTOM CTA BANNER
+         ==================================================================== -->
+    <section class="cta-banner-wrap">
+      <div class="wrap">
+        <div class="cta-banner">
+          <div>
+            <h2>Siap mulai hari yang lebih seimbang?</h2>
+            <p>Atur 4 kebiasaan ringanmu dalam 15 detik.</p>
+          </div>
+          <div class="cta-banner-btns">
+            <button type="button" class="btn btn-primary" data-open-modal="onboardModal">Mulai Gratis &rarr;</button>
+            <button type="button" class="btn btn-white" data-open-modal="eyeModal">Coba Jeda Mata</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================
+       MULTI-COLUMN FOOTER
+       ==================================================================== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="#beranda" class="brand-logo footer-brand-logo">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none">
+                <rect x="2" y="2" width="32" height="32" rx="10" fill="#059669" stroke="#FFFFFF" stroke-width="2" />
+                <circle cx="18" cy="18" r="8.5" stroke="#FFFFFF" stroke-width="2" />
+                <ellipse cx="18" cy="18" rx="4" ry="8.5" stroke="#FFFFFF" stroke-width="1.8" />
+                <line x1="9.5" y1="18" x2="26.5" y2="18" stroke="#FFFFFF" stroke-width="1.8" />
+              </svg>
+            </span>
+            <span class="brand-word">BeHealth</span>
+          </a>
+          <p>Membantu siapa saja menyeimbangkan waktu layar, kesehatan tubuh, asupan harian, dan ketenangan pikiran.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Produk</h4>
+          <a href="#fitur">Fokus &amp; Mata</a>
+          <a href="#fitur">Gerak Tubuh</a>
+          <a href="#fitur">Air &amp; Nutrisi</a>
+          <a href="#fitur">Tenangkan Pikiran</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pengalaman</h4>
+          <a href="#cara-kerja">Aturan Anti-Stres</a>
+          <a href="#bagikan">Bagikan Pencapaian</a>
+          <a href="#faq">Pertanyaan Umum (FAQ)</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Komunitas</h4>
+          <a href="#cerita">Cerita Pengguna</a>
+          <a href="#mengapa">Kenapa BeHealth</a>
+          <a href="#beranda">Panduan Memulai</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 BeHealth. Semua hak dilindungi.</span>
+        <span>Dibuat untuk keseharian yang lebih tenang &amp; sehat.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================
+       MODAL 1: ONBOARDING CEPAT 15 DETIK
+       ==================================================================== -->
+  <div class="modal-backdrop" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Tutup">&times;</button>
+      <span class="pill-tag tag-emerald" style="margin-bottom:8px;">Mulai dalam 15 detik</span>
+      <h3 id="onboardTitle" class="modal-title">Pilih Kebiasaan Harianmu</h3>
+      <p class="modal-sub">Mulai dari yang paling ringan. Cukup jalankan minimal 2 pilihan agar ritmemu tetap terjaga.</p>
+
+      <div class="onboard-grid">
+        <div class="onboard-box">
+          <h4>Fokus &amp; Mata</h4>
+          <div class="choice-row" data-choice-group="mata">
+            <button type="button" class="choice-chip active">Jeda Mata 20-20-20</button>
+            <button type="button" class="choice-chip">Tanpa HP 30m</button>
+            <button type="button" class="choice-chip">Fokus 45m</button>
+          </div>
+        </div>
+
+        <div class="onboard-box">
+          <h4>Gerak Tubuh</h4>
+          <div class="choice-row" data-choice-group="tubuh">
+            <button type="button" class="choice-chip active">Jalan Kaki 15m</button>
+            <button type="button" class="choice-chip">Peregangan 5m</button>
+            <button type="button" class="choice-chip">Olahraga 30m</button>
+          </div>
+        </div>
+
+        <div class="onboard-box">
+          <h4>Air &amp; Nutrisi</h4>
+          <div class="choice-row" data-choice-group="nutrisi">
+            <button type="button" class="choice-chip active">Minum 2L Air</button>
+            <button type="button" class="choice-chip">Kurangi Gula</button>
+            <button type="button" class="choice-chip">Makan Sayur</button>
+          </div>
+        </div>
+
+        <div class="onboard-box">
+          <h4>Tenangkan Pikiran</h4>
+          <div class="choice-row" data-choice-group="pikiran">
+            <button type="button" class="choice-chip active">Baca Buku 10m</button>
+            <button type="button" class="choice-chip">Kitab Suci</button>
+            <button type="button" class="choice-chip">1 Baris Syukur</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="saveOnboardBtn" style="width:100%;">Simpan &amp; Mulai Hari Ini &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 2: MASUK AKUN
+       ==================================================================== -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+    <div class="modal-card modal-narrow">
+      <button type="button" class="modal-close" data-close-modal aria-label="Tutup">&times;</button>
+      <span class="pill-tag tag-violet" style="margin-bottom:8px;">Selamat Datang Kembali</span>
+      <h3 id="authTitle" class="modal-title">Masuk ke BeHealth</h3>
+      <p class="modal-sub">Simpan progres dan lanjutkan ritme harianmu.</p>
+
+      <form id="authForm">
+        <div class="field-group">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" class="field-input" placeholder="nama@email.com" required />
+        </div>
+        <div class="field-group">
+          <label for="authPass">Kata Sandi</label>
+          <input type="password" id="authPass" class="field-input" placeholder="Minimal 8 karakter" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Masuk Sekarang &rarr;</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 3: JEDA MATA 20 DETIK
+       ==================================================================== -->
+  <div class="modal-backdrop" id="eyeModal" role="dialog" aria-modal="true" aria-labelledby="eyeTitle" hidden>
+    <div class="modal-card modal-narrow" style="text-align:center;">
+      <button type="button" class="modal-close" data-close-modal aria-label="Tutup">&times;</button>
+      <span class="pill-tag tag-blue" style="margin-bottom:8px;">Istirahat Mata 20-20-20</span>
+      <h3 id="eyeTitle" class="modal-title">Alihkan Pandanganmu Sebentar</h3>
+      <p class="modal-sub">Lihat benda berjarak jauh selama 20 detik dan berkediplah pelan agar mata terasa lebih nyaman.</p>
+
+      <div class="eye-countdown-box">
+        <div class="eye-number" id="eyeSeconds">20</div>
+        <div class="progress-track" style="margin-top:12px;">
+          <div class="progress-fill fill-emerald" id="eyeProgressFill" style="width:100%;"></div>
+        </div>
+      </div>
+
+      <p class="eye-hint" id="eyeHintText">Tarik napas pelan... lihat ke luar jendela atau sudut terjauh ruangan.</p>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="restartEyeBtn">Ulangi 20 Detik</button>
+        <button type="button" class="btn btn-white" data-close-modal>Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="globe.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
