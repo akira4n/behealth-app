@@ -11,16 +11,16 @@ const fredoka = Fredoka({
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "BeHealth — Jaga Ritme Sehat Harian",
+    default: "BeHealth — Keseimbangan Hidup Digital Sehari-hari",
     template: "%s | BeHealth",
   },
   description:
-    "Aplikasi PWA untuk menjaga ritme sehat harian pengguna layar: jeda mata 20-20-20, hidrasi, aktivitas tubuh, dan pemulihan pikiran.",
+    "BeHealth membantu kamu menjaga kesehatan mata, tubuh, asupan air, dan ketenangan pikiran setiap hari tanpa rasa terbebani.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

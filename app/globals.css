@@ -8,6 +8,14 @@
   --emerald-deep: #059669;
   --emerald-tint: #DCFCE7;
   --emerald-ink: #065F46;
+  --emerald-glow: #6EE7B7;
+
+  /* Landing CSS aliases */
+  --green: var(--emerald);
+  --green-hover: var(--emerald-hover);
+  --green-lip: var(--emerald-lip);
+  --green-tint: var(--emerald-tint);
+  --green-ink: var(--emerald-ink);
 
   /* Accent Blue */
   --blue: #1CB0F6;
@@ -23,12 +31,20 @@
   --amber-ink: #B45309;
   --amber-glow: #FDBA74;
 
-  /* Accent Violet */
+  /* Accent Violet & Landing Purple */
+  --purple: #CE82FF;
+  --purple-deep: #9B51E0;
+  --purple-lip: #8549BA;
+  --purple-tint: #F6EBFF;
   --violet: #9B51E0;
   --violet-lip: #8549BA;
   --violet-tint: #F3E8FF;
   --violet-ink: #6D28D9;
   --violet-glow: #D8B4FE;
+
+  /* Landing Navy */
+  --navy: #100F3E;
+  --navy-mid: #042C60;
 
   /* Surfaces */
   --canvas: #FFFFFF;
@@ -38,12 +54,12 @@
   --mint-canvas: #F5F7FB;
   --mint-soft: #E0F2FE;
   --mint-pill: #DCFCE7;
-  --emerald-glow: #6EE7B7;
 
   /* Typography Ink */
   --ink-strong: #3C3C3C;
   --ink: #4B4B4B;
   --body: #6B6B6B;
+  --neutral: #AFAFAF;
   --slate: #0F172A;
   --slate-body: #475569;
   --slate-muted: #64748B;
@@ -52,7 +68,8 @@
   --slate-dim: #CBD5E1;
 
   /* Borders */
-  --border: rgba(15, 23, 42, 0.08);
+  --border: #E5E5E5;
+  --border-lip: #D4D4D4;
   --border-strong: rgba(15, 23, 42, 0.14);
 
   /* Danger / Delete Subtle */
@@ -83,6 +100,7 @@
   --font-sans: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Radii */
+  --r-xs: 12px;
   --r-sm: 12px;
   --r-md: 18px;
   --r-lg: 24px;
@@ -109,24 +127,36 @@
 @theme inline {
   --font-display: var(--font-fredoka), Georgia, serif;
   --font-sans: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface-soft: var(--surface-soft);
+  --color-dash-canvas: var(--dash-canvas);
+  --color-emerald: var(--emerald);
   --color-emerald-brand: var(--emerald);
   --color-emerald-hover: var(--emerald-hover);
   --color-emerald-lip: var(--emerald-lip);
   --color-emerald-tint: var(--emerald-tint);
   --color-emerald-ink: var(--emerald-ink);
+  --color-blue: var(--blue);
   --color-blue-brand: var(--blue);
   --color-blue-lip: var(--blue-lip);
   --color-blue-tint: var(--blue-tint);
   --color-blue-ink: var(--blue-ink);
+  --color-amber: var(--amber);
   --color-amber-brand: var(--amber);
   --color-amber-lip: var(--amber-lip);
   --color-amber-tint: var(--amber-tint);
   --color-amber-ink: var(--amber-ink);
+  --color-violet: var(--violet);
   --color-violet-brand: var(--violet);
   --color-violet-lip: var(--violet-lip);
   --color-violet-tint: var(--violet-tint);
   --color-violet-ink: var(--violet-ink);
-  --color-dash-canvas: var(--dash-canvas);
+  --color-navy: var(--navy);
+  --color-navy-mid: var(--navy-mid);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-body: var(--body);
+  --color-slate: var(--slate);
   --color-slate-strong: var(--slate);
   --color-slate-body: var(--slate-body);
   --color-slate-muted: var(--slate-muted);
@@ -141,8 +171,8 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.45;
-    color: var(--slate);
-    background: var(--dash-canvas);
+    color: var(--ink);
+    background: var(--canvas);
     min-height: 100vh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -169,6 +199,7 @@
      SUBTLE PASTEL AMBIENT BACKDROP (ZERO DOT-GRID)
      ========================================================================== */
   .dash-root {
+    --border: rgba(15, 23, 42, 0.08);
     position: relative;
     min-height: 100vh;
     color: var(--slate);
