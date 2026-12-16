@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #FFFFFF;
+  --surface-soft: #F7F7F7;
+  --dash-canvas: #F5F7FB;
+
+  --emerald: #10B981;
+  --emerald-hover: #18C98F;
+  --emerald-lip: #059669;
+  --emerald-tint: #DCFCE7;
+  --emerald-ink: #065F46;
+
+  /* Landing CSS aliases */
+  --green: var(--emerald);
+  --green-hover: var(--emerald-hover);
+  --green-lip: var(--emerald-lip);
+  --green-tint: var(--emerald-tint);
+  --green-ink: var(--emerald-ink);
+
+  --blue: #1CB0F6;
+  --blue-lip: #1899D6;
+  --blue-tint: #DDF4FF;
+  --blue-ink: #0C6E9E;
+
+  --amber: #FF9600;
+  --amber-lip: #CC7800;
+  --amber-tint: #FFF4D6;
+  --amber-ink: #9A5800;
+
+  --purple: #CE82FF;
+  --purple-deep: #9B51E0;
+  --purple-lip: #8549BA;
+  --purple-tint: #F6EBFF;
+
+  --violet: #9B51E0;
+  --violet-lip: #8549BA;
+  --violet-tint: #F3E8FF;
+  --violet-ink: #6D28D9;
+
+  --navy: #100F3E;
+  --navy-mid: #042C60;
+
+  --ink: #4B4B4B;
+  --ink-strong: #3C3C3C;
+  --body: #6B6B6B;
+  --neutral: #AFAFAF;
+  --border: #E5E5E5;
+  --border-lip: #D4D4D4;
+
+  --slate: #0F172A;
+  --slate-body: #475569;
+  --slate-muted: #64748B;
+
+  --font-display: var(--font-fredoka), Georgia, serif;
+  --font-sans: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --r-xs: 12px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-pill: 999px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface-soft: var(--surface-soft);
+  --color-dash-canvas: var(--dash-canvas);
+  --color-emerald: var(--emerald);
+  --color-emerald-hover: var(--emerald-hover);
+  --color-emerald-lip: var(--emerald-lip);
+  --color-emerald-tint: var(--emerald-tint);
+  --color-emerald-ink: var(--emerald-ink);
+  --color-blue: var(--blue);
+  --color-blue-lip: var(--blue-lip);
+  --color-blue-tint: var(--blue-tint);
+  --color-blue-ink: var(--blue-ink);
+  --color-amber: var(--amber);
+  --color-amber-lip: var(--amber-lip);
+  --color-amber-tint: var(--amber-tint);
+  --color-amber-ink: var(--amber-ink);
+  --color-violet: var(--violet);
+  --color-violet-lip: var(--violet-lip);
+  --color-violet-tint: var(--violet-tint);
+  --color-violet-ink: var(--violet-ink);
+  --color-navy: var(--navy);
+  --color-navy-mid: var(--navy-mid);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-body: var(--body);
+  --color-slate: var(--slate);
+  --color-slate-body: var(--slate-body);
+  --color-slate-muted: var(--slate-muted);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
