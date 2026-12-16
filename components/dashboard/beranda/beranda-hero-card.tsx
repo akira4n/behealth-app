@@ -2,6 +2,7 @@
 
 import { GlassCard } from "@/components/ui/glass-card";
 import { MascotAvatar } from "@/components/dashboard/mascot-avatar";
+import { StreakFlameIcon } from "@/components/dashboard/beranda/streak-flame-icon";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
 
 export function BerandaHeroCard() {
@@ -44,6 +45,7 @@ export function BerandaHeroCard() {
           </div>
 
           <div className="metric-chip">
+            <StreakFlameIcon active={stats.isStreakSafe} size="md" />
             <div>
               <strong>{streakDays} Hari</strong>
               <small>
@@ -81,7 +83,7 @@ export function BerandaHeroCard() {
         </div>
 
         <div className="float-prog fp-badge">
-          <span className="fp-dot-amber" aria-hidden="true" />
+          <StreakFlameIcon active={stats.isStreakSafe} size="sm" />
           <strong>{streakDays} Hari Seimbang</strong>
         </div>
 

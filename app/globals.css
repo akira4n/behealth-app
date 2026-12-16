@@ -94,6 +94,16 @@
   --hm-l2: #6EE7B7;
   --hm-l3: #10B981;
   --hm-l4: #047857;
+
+  /* Reactive Streak Flame Tokens */
+  --flame-outer-start: #EF4444;
+  --flame-outer-end: #DC2626;
+  --flame-core-start: #FEF08A;
+  --flame-core-end: #FBBF24;
+  --flame-aura: rgba(239, 68, 68, 0.16);
+  --flame-off-outer-start: #CBD5E1;
+  --flame-off-outer-end: #94A3B8;
+  --flame-off-core: #E2E8F0;
 }
 
 @theme inline {
@@ -462,9 +472,9 @@
      ========================================================================== */
   .beranda-hero-card {
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     align-items: center;
-    gap: 24px;
+    gap: 20px;
     background: linear-gradient(135deg, #FFFFFF 0%, #F4FAFF 55%, #F4FBF7 100%);
     overflow: visible;
   }
@@ -492,16 +502,16 @@
 
   .beranda-metrics {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    align-items: stretch;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
   .metric-chip {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
+    gap: 8px;
+    padding: 9px 12px;
     border-radius: var(--r-md);
     background: var(--white);
     border: 1.5px solid var(--border);
@@ -516,7 +526,10 @@
   }
 
   .metric-chip small {
+    display: block;
+    margin-top: 2px;
     font-size: 11.5px;
+    line-height: 1.25;
     font-weight: 700;
     color: var(--slate-muted);
   }
@@ -541,6 +554,50 @@
     stroke-linecap: round;
     stroke-dasharray: 100;
     transition: stroke-dashoffset 0.5s ease, stroke 0.25s ease;
+  }
+
+  /* Reactive Streak Flame (GPU-only transform + opacity for smooth mobile 60fps) */
+  .streak-flame-svg {
+    display: block;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .streak-flame-md {
+    width: 38px;
+    height: 38px;
+  }
+
+  .streak-flame-sm {
+    width: 22px;
+    height: 22px;
+  }
+
+  .streak-flame-body {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .streak-flame-core {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .streak-flame-aura {
+    transform-box: fill-box;
+    transform-origin: center center;
+  }
+
+  .streak-flame-svg.is-lit .streak-flame-body {
+    animation: flameBreathe 2.4s ease-in-out infinite;
+  }
+
+  .streak-flame-svg.is-lit .streak-flame-core {
+    animation: flameCorePulse 1.8s ease-in-out infinite;
+  }
+
+  .streak-flame-svg.is-lit .streak-flame-aura {
+    animation: flameAuraPulse 2.4s ease-in-out infinite;
   }
 
   .beranda-mascot-stage {
@@ -1833,6 +1890,37 @@
   }
   50% {
     box-shadow: 0 0 0 8px rgba(155, 81, 224, 0), 0 12px 26px rgba(155, 81, 224, 0.28);
+  }
+}
+
+@keyframes flameBreathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.04, 1.07);
+  }
+}
+
+@keyframes flameCorePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(0.92, 1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes flameAuraPulse {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
   }
 }
 
