@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import type { OrbStatus, PillarCategory } from "@/lib/types/dashboard";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
 import { cn, PILLAR_LABELS, PILLAR_LIST } from "@/lib/utils";
 
-interface ReactiveOrbsProps {
-  activeFilter: PillarCategory | null;
-  onSelectFilter: (category: PillarCategory) => void;
-  onQuickAdd: (category: PillarCategory) => void;
-}
+const PILLAR_HREF: Record<PillarCategory, string> = {
+  digital: "/dashboard/fokus",
+  body: "/dashboard/pemulihan/body",
+  fuel: "/dashboard/pemulihan/fuel",
+  soul: "/dashboard/pemulihan/soul",
+};
 
 function PillarIcon({ category }: { category: PillarCategory }) {
   switch (category) {
@@ -58,53 +60,35 @@ function getStatusPillText(status: OrbStatus): string {
     case "done":
       return "Selesai";
     case "active":
-      return "Aktif • Filter";
+      return "Aktif • Kelola";
     case "dim":
-      return "Kosong • + Task";
+      return "Kosong • Mulai";
   }
 }
 
-export function ReactiveOrbs({
-  activeFilter,
-  onSelectFilter,
-  onQuickAdd,
-}: ReactiveOrbsProps) {
+export function ReactiveOrbs() {
   const { orbStatuses } = useDashboard();
 
   return (
     <div
       className="orbs-reference-grid"
-      role="group"
+      role="navigation"
       aria-label="4 Orb Kategori Reaktif"
     >
       {PILLAR_LIST.map((pillar) => {
         const status = orbStatuses[pillar];
-        const isFiltered = activeFilter === pillar;
         const label = PILLAR_LABELS[pillar];
 
         return (
-          <button
+          <Link
             key={pillar}
-            type="button"
+            href={PILLAR_HREF[pillar]}
             className={cn(
               "orb-state-card",
               `orb-p-${pillar}`,
-              `orb-state-${status}`,
-              isFiltered && "is-filtered"
+              `orb-state-${status}`
             )}
-            aria-pressed={status === "dim" ? undefined : isFiltered}
-            aria-label={
-              status === "dim"
-                ? `Tambah task untuk pilar ${label}`
-                : `Filter task pilar ${label}`
-            }
-            onClick={() => {
-              if (status === "dim") {
-                onQuickAdd(pillar);
-              } else {
-                onSelectFilter(pillar);
-              }
-            }}
+            aria-label={`Buka pilar ${label}`}
           >
             <div className="orb-visual">
               <PillarIcon category={pillar} />
@@ -121,7 +105,7 @@ export function ReactiveOrbs({
             </div>
             <strong>{label}</strong>
             <span className="orb-status-pill">{getStatusPillText(status)}</span>
-          </button>
+          </Link>
         );
       })}
     </div>

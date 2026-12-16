@@ -9,12 +9,40 @@ export type OrbStatus = "done" | "active" | "dim";
 
 export type HeatmapLevel = 0 | 1 | 2 | 3 | 4;
 
+export type DigitalPresetKey = "eye_detox" | "focus_work";
+
+export type FuelPresetKey = "water_2l" | "healthy_meals_3x";
+
+export type MealSlot = "pagi" | "siang" | "malam";
+
+export type SoulReadingType = "buku" | "kitab_suci" | "artikel";
+
+export type BodyUnit = "menit" | "rep";
+
+export interface BodyMetric {
+  value: number;
+  unit: BodyUnit;
+}
+
+export interface SoulReadingMeta {
+  readingType: SoulReadingType;
+  pages: number;
+}
+
 export interface DashboardTask {
   id: string;
   title: string;
   category: PillarCategory;
   meta: string;
   completed: boolean;
+  presetKey?: DigitalPresetKey | FuelPresetKey;
+  bodyMetric?: BodyMetric;
+  soulReading?: SoulReadingMeta;
+}
+
+export interface FuelTrackerState {
+  waterGlasses: number; // 0..8 (target 8 gelas = ±2 Liter)
+  mealsDone: Record<MealSlot, boolean>;
 }
 
 export interface CompletedTaskLog {
@@ -49,6 +77,7 @@ export interface BerandaStats {
 export interface BerandaSnapshot {
   user: {
     name: string;
+    email: string;
     initial: string;
     motto: string;
     gender: Gender;
@@ -57,6 +86,7 @@ export interface BerandaSnapshot {
   holidayQuotaLeft: number;
   holidayQuotaMax: number;
   tasks: DashboardTask[];
+  fuelTracker: FuelTrackerState;
   history27Days: CalendarDayRecord[];
   todayMeta: CalendarDayMeta;
 }
