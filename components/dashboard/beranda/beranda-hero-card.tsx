@@ -14,7 +14,7 @@ export function BerandaHeroCard() {
     stats,
   } = useDashboard();
 
-  const ringOffset = Math.max(0, Math.min(100, 100 - stats.energyPercent));
+  const ringOffset = Math.max(0, Math.min(100, 100 - stats.completionPercent));
 
   return (
     <GlassCard className="beranda-hero-card">
@@ -38,15 +38,17 @@ export function BerandaHeroCard() {
               />
             </svg>
             <div>
-              <strong>{stats.energyPercent}%</strong>
-              <small>Energi</small>
+              <strong>{stats.completionPercent}%</strong>
+              <small>Task Terpenuhi</small>
             </div>
           </div>
 
           <div className="metric-chip">
             <div>
               <strong>{streakDays} Hari</strong>
-              <small>{stats.isStreakSafe ? "Streak Aman" : "Kejar 50%"}</small>
+              <small>
+                {stats.isStreakSafe ? "Streak Aman" : "Selesaikan 1 Pilar"}
+              </small>
             </div>
           </div>
 
@@ -67,13 +69,13 @@ export function BerandaHeroCard() {
 
         <div className="float-prog fp-energy">
           <div className="fp-head">
-            <span>Energi Harian</span>
-            <strong>{stats.energyPercent}%</strong>
+            <span>Task Terpenuhi</span>
+            <strong>{stats.completionPercent}%</strong>
           </div>
           <div className="fp-track">
             <div
               className="fp-fill fp-fill-blue"
-              style={{ width: `${stats.energyPercent}%` }}
+              style={{ width: `${stats.completionPercent}%` }}
             />
           </div>
         </div>
@@ -87,13 +89,13 @@ export function BerandaHeroCard() {
           <div className="fp-head">
             <span>Streak Aman</span>
             <strong>
-              {stats.completedCount} / {stats.totalCount}
+              {stats.completedPillarsCount}/{stats.activePillarsCount} Pilar
             </strong>
           </div>
           <div className="fp-track">
             <div
               className="fp-fill fp-fill-amber"
-              style={{ width: `${stats.energyPercent}%` }}
+              style={{ width: `${stats.pillarProgressPercent}%` }}
             />
           </div>
         </div>

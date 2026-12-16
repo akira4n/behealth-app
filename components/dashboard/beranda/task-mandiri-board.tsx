@@ -29,28 +29,40 @@ export function TaskMandiriBoard({
       <div className="task-board-head">
         <div className="streak-progress-wrap">
           <strong className="text-sm text-slate-strong">
-            Streak Aman (&ge; 50%)
+            Streak Aman (Min. 1 Pilar)
           </strong>
           <div
             className="streak-track"
             role="progressbar"
-            aria-label="Progress Streak Aman harian"
-            aria-valuenow={stats.energyPercent}
+            aria-label="Progress Streak Aman berbasis pilar"
+            aria-valuenow={stats.pillarProgressPercent}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div
-              className="streak-fill"
-              style={{ width: `${stats.energyPercent}%` }}
+              className={cn(
+                "streak-fill",
+                !stats.isStreakSafe && "streak-fill-pending"
+              )}
+              style={{ width: `${stats.pillarProgressPercent}%` }}
             />
+            {stats.activePillarsCount >= 2 ? (
+              <span
+                className="streak-threshold-mark"
+                style={{ left: `${100 / stats.activePillarsCount}%` }}
+                aria-hidden="true"
+              />
+            ) : null}
           </div>
           <span
             className={cn(
-              "text-[13px] font-extrabold",
+              "text-[13px] font-extrabold whitespace-nowrap",
               stats.isStreakSafe ? "streak-ratio-safe" : "text-amber-ink"
             )}
           >
-            {stats.completedCount} / {stats.totalCount}
+            {stats.completedPillarsCount}/{stats.activePillarsCount} Pilar
+            &nbsp;&bull;&nbsp;
+            {stats.pillarProgressPercent}%
           </span>
         </div>
 

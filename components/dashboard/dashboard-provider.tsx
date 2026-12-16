@@ -11,6 +11,7 @@ import {
 import type {
   BerandaSnapshot,
   BerandaStats,
+  CalendarDayRecord,
   DashboardTask,
   DashboardTheme,
   Gender,
@@ -34,6 +35,7 @@ interface DashboardContextValue {
   tasks: DashboardTask[];
   stats: BerandaStats;
   orbStatuses: Record<PillarCategory, OrbStatus>;
+  calendarDays: CalendarDayRecord[];
   addTask: (input: CreateTaskInput) => void;
   toggleTask: (taskId: string) => void;
   deleteTask: (taskId: string) => void;
@@ -82,25 +84,43 @@ export function DashboardProvider({
 
   const stats = useMemo(() => calculateBerandaStats(tasks), [tasks]);
   const orbStatuses = useMemo(() => deriveOrbStatuses(tasks), [tasks]);
+  const streakDays =
+    initialSnapshot.baseStreakDays + (stats.isStreakSafe ? 1 : 0);
+
+  const calendarDays = useMemo<CalendarDayRecord[]>(() => {
+    const todayRecord: CalendarDayRecord = {
+      ...initialSnapshot.todayMeta,
+      completedTasks: tasks
+        .filter((task) => task.completed)
+        .map((task) => ({
+          id: task.id,
+          title: task.title,
+          category: task.category,
+          meta: task.meta,
+        })),
+    };
+    return [...initialSnapshot.history27Days, todayRecord];
+  }, [initialSnapshot.history27Days, initialSnapshot.todayMeta, tasks]);
 
   const value = useMemo<DashboardContextValue>(
     () => ({
       user: initialSnapshot.user,
       gender,
       theme,
-      streakDays: initialSnapshot.streakDays,
+      streakDays,
       holidayQuotaLeft: initialSnapshot.holidayQuotaLeft,
       holidayQuotaMax: initialSnapshot.holidayQuotaMax,
       tasks,
       stats,
       orbStatuses,
+      calendarDays,
       addTask,
       toggleTask,
       deleteTask,
     }),
     [
       initialSnapshot.user,
-      initialSnapshot.streakDays,
+      streakDays,
       initialSnapshot.holidayQuotaLeft,
       initialSnapshot.holidayQuotaMax,
       gender,
@@ -108,6 +128,7 @@ export function DashboardProvider({
       tasks,
       stats,
       orbStatuses,
+      calendarDays,
       addTask,
       toggleTask,
       deleteTask,

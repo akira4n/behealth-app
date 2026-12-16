@@ -7,6 +7,8 @@ export type PillarCategory = "digital" | "body" | "fuel" | "soul";
 
 export type OrbStatus = "done" | "active" | "dim";
 
+export type HeatmapLevel = 0 | 1 | 2 | 3 | 4;
+
 export interface DashboardTask {
   id: string;
   title: string;
@@ -15,10 +17,32 @@ export interface DashboardTask {
   completed: boolean;
 }
 
+export interface CompletedTaskLog {
+  id: string;
+  title: string;
+  category: PillarCategory;
+  meta: string;
+}
+
+export interface CalendarDayMeta {
+  dateIso: string;
+  dayNumber: number;
+  weekdayShort: string;
+  fullDateLabel: string;
+  isToday: boolean;
+}
+
+export interface CalendarDayRecord extends CalendarDayMeta {
+  completedTasks: CompletedTaskLog[];
+}
+
 export interface BerandaStats {
   totalCount: number;
   completedCount: number;
-  energyPercent: number;
+  completionPercent: number;
+  activePillarsCount: number;
+  completedPillarsCount: number;
+  pillarProgressPercent: number;
   isStreakSafe: boolean;
 }
 
@@ -29,8 +53,10 @@ export interface BerandaSnapshot {
     motto: string;
     gender: Gender;
   };
-  streakDays: number;
+  baseStreakDays: number;
   holidayQuotaLeft: number;
   holidayQuotaMax: number;
   tasks: DashboardTask[];
+  history27Days: CalendarDayRecord[];
+  todayMeta: CalendarDayMeta;
 }

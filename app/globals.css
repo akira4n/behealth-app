@@ -87,6 +87,13 @@
   --r-md: 18px;
   --r-lg: 24px;
   --r-pill: 999px;
+
+  /* 28-Day Calendar 5-Level Scale (Default Mint / Male) */
+  --hm-l0: #FFFFFF;
+  --hm-l1: #D1FAE5;
+  --hm-l2: #6EE7B7;
+  --hm-l3: #10B981;
+  --hm-l4: #047857;
 }
 
 @theme inline {
@@ -583,7 +590,7 @@
   .fp-energy {
     top: 10px;
     left: 0;
-    width: 156px;
+    width: 164px;
     animation: fpFloatA 5.2s ease-in-out infinite;
   }
 
@@ -602,7 +609,7 @@
   .fp-streak {
     bottom: 10px;
     right: 0;
-    width: 156px;
+    width: 168px;
     animation: fpFloatA 6s ease-in-out infinite 0.7s;
   }
 
@@ -894,22 +901,25 @@
     position: relative;
   }
 
-  .streak-track::after {
-    content: "";
+  .streak-threshold-mark {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 50%;
     width: 2px;
-    background: rgba(15, 23, 42, 0.16);
+    background: rgba(15, 23, 42, 0.18);
     pointer-events: none;
+    transition: left 0.3s ease;
   }
 
   .streak-fill {
     height: 100%;
     border-radius: var(--r-pill);
     background: linear-gradient(90deg, var(--emerald), var(--emerald-deep));
-    transition: width 0.45s ease;
+    transition: width 0.45s ease, background 0.25s ease;
+  }
+
+  .streak-fill.streak-fill-pending {
+    background: linear-gradient(90deg, var(--amber-glow), var(--amber));
   }
 
   .streak-ratio-safe {
@@ -1016,6 +1026,328 @@
   }
 
   /* ==========================================================================
+     28-DAY ACTIVITY CALENDAR & KETERANGAN PANEL
+     ========================================================================== */
+  .cal-section-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .cal-board-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .cal-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--slate);
+    line-height: 1.2;
+  }
+
+  .cal-subtitle {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate-muted);
+    margin-top: 2px;
+  }
+
+  .cal-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--slate-muted);
+  }
+
+  .cal-legend-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cal-legend-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    display: inline-block;
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--slate-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .cal-grid-28 {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cal-cell {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--slate);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.25s ease;
+  }
+
+  .cal-cell:hover {
+    transform: translateY(-2px);
+    border-color: var(--emerald);
+  }
+
+  .cal-l0 {
+    background: var(--hm-l0);
+    border-color: var(--border-strong);
+    color: var(--slate-muted);
+  }
+
+  .cal-l1 {
+    background: var(--hm-l1);
+    border-color: rgba(16, 185, 129, 0.22);
+    color: var(--emerald-ink);
+  }
+
+  .cal-l2 {
+    background: var(--hm-l2);
+    border-color: rgba(16, 185, 129, 0.34);
+    color: var(--emerald-ink);
+  }
+
+  .cal-l3 {
+    background: var(--hm-l3);
+    border-color: var(--emerald-lip);
+    color: var(--white);
+  }
+
+  .cal-l4 {
+    background: var(--hm-l4);
+    border-color: var(--emerald-ink);
+    color: var(--white);
+  }
+
+  .cal-cell.is-selected {
+    border-color: var(--slate);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+    transform: translateY(-2px);
+  }
+
+  .cal-today-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+  }
+
+  .cal-detail-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cal-detail-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cal-detail-eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cal-detail-eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--slate-muted);
+  }
+
+  .cal-today-pill {
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
+    background: var(--emerald-tint);
+    color: var(--emerald-ink);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .cal-detail-date {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--slate);
+    line-height: 1.2;
+  }
+
+  .cal-detail-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--slate-body);
+  }
+
+  .cal-summary-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .cal-detail-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cal-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: var(--dash-canvas);
+    border: 1px solid var(--border);
+  }
+
+  .cal-done-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--emerald);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .cal-detail-item-body {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cal-detail-item-body strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--slate);
+    line-height: 1.25;
+  }
+
+  .cal-detail-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+
+  .cal-pillar-pill {
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .cal-pillar-pill.pillar-digital {
+    background: var(--blue-tint);
+    color: var(--blue-ink);
+  }
+
+  .cal-pillar-pill.pillar-body {
+    background: var(--amber-tint);
+    color: var(--amber-ink);
+  }
+
+  .cal-pillar-pill.pillar-fuel {
+    background: var(--emerald-tint);
+    color: var(--emerald-ink);
+  }
+
+  .cal-pillar-pill.pillar-soul {
+    background: var(--violet-tint);
+    color: var(--violet-ink);
+  }
+
+  .cal-meta-duration {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--slate-muted);
+  }
+
+  .cal-detail-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    padding: 24px 16px;
+    border-radius: var(--r-md);
+    border: 1.5px dashed var(--border-strong);
+    background: var(--dash-canvas);
+  }
+
+  .cal-detail-empty strong {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--slate);
+  }
+
+  .cal-detail-empty p {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate-muted);
+    max-width: 240px;
+  }
+
+  /* ==========================================================================
      MODAL BACKDROP & PANEL
      ========================================================================== */
   .dash-modal-backdrop {
@@ -1064,6 +1396,14 @@
      FEMALE / LAVENDER-ROSE PASTEL THEME (data-theme="lavender")
      Logo BeHealth & warna 4 Pilar Orb tetap konsisten.
      ========================================================================== */
+  [data-theme="lavender"] {
+    --hm-l0: #FFFFFF;
+    --hm-l1: #F3E8FF;
+    --hm-l2: #D8B4FE;
+    --hm-l3: #A855F7;
+    --hm-l4: #7E22CE;
+  }
+
   [data-theme="lavender"] .dash-backdrop {
     background:
       radial-gradient(640px 420px at 14% 12%, rgba(168, 85, 247, 0.14), transparent 72%),
@@ -1104,6 +1444,10 @@
 
   [data-theme="lavender"] .streak-fill {
     background: linear-gradient(90deg, var(--cewek-violet), var(--cewek-pink));
+  }
+
+  [data-theme="lavender"] .streak-fill.streak-fill-pending {
+    background: linear-gradient(90deg, var(--amber-glow), var(--amber));
   }
 
   [data-theme="lavender"] .streak-ratio-safe {
@@ -1150,6 +1494,44 @@
     color: var(--violet-ink);
   }
 
+  [data-theme="lavender"] .cal-cell:hover {
+    border-color: var(--cewek-violet);
+  }
+
+  [data-theme="lavender"] .cal-l1 {
+    border-color: rgba(168, 85, 247, 0.22);
+    color: var(--violet-ink);
+  }
+
+  [data-theme="lavender"] .cal-l2 {
+    border-color: rgba(168, 85, 247, 0.36);
+    color: var(--violet-ink);
+  }
+
+  [data-theme="lavender"] .cal-l3 {
+    border-color: var(--cewek-violet-deep);
+    color: var(--white);
+  }
+
+  [data-theme="lavender"] .cal-l4 {
+    border-color: var(--cewek-violet-lip);
+    color: var(--white);
+  }
+
+  [data-theme="lavender"] .cal-cell.is-selected {
+    border-color: var(--slate);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.3);
+  }
+
+  [data-theme="lavender"] .cal-today-pill {
+    background: var(--violet-tint);
+    color: var(--violet-ink);
+  }
+
+  [data-theme="lavender"] .cal-done-dot {
+    background: linear-gradient(135deg, var(--cewek-violet), var(--cewek-pink));
+  }
+
   /* ==========================================================================
      MOBILE BOTTOM TAB BAR & RESPONSIVE
      ========================================================================== */
@@ -1179,6 +1561,10 @@
     }
 
     .task-ref-list {
+      grid-template-columns: 1fr;
+    }
+
+    .cal-section-grid {
       grid-template-columns: 1fr;
     }
 
@@ -1278,7 +1664,7 @@
 
     .fp-energy,
     .fp-streak {
-      width: 132px;
+      width: 144px;
       padding: 7px 10px;
       border-radius: 12px;
     }
@@ -1325,6 +1711,23 @@
     .orb-status-pill {
       font-size: 9.5px;
       padding: 2px 6px;
+    }
+
+    .cal-weekdays,
+    .cal-grid-28 {
+      gap: 6px;
+    }
+
+    .cal-cell {
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .cal-today-dot {
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
     }
   }
 }

@@ -6,6 +6,7 @@ import { useDashboard } from "@/components/dashboard/dashboard-provider";
 import { BerandaHeroCard } from "@/components/dashboard/beranda/beranda-hero-card";
 import { ReactiveOrbs } from "@/components/dashboard/beranda/reactive-orbs";
 import { TaskMandiriBoard } from "@/components/dashboard/beranda/task-mandiri-board";
+import { ActivityCalendar28 } from "@/components/dashboard/beranda/activity-calendar-28";
 import { AddTaskModal } from "@/components/dashboard/beranda/add-task-modal";
 
 export function BerandaWorkspace() {
@@ -51,6 +52,8 @@ export function BerandaWorkspace() {
         onClearFilter={() => setActiveFilter(null)}
         onOpenAddModal={() => handleOpenAddModal(effectiveFilter ?? "digital")}
       />
+
+      <ActivityCalendar28 />
 
       <AddTaskModal
         open={isAddModalOpen}
