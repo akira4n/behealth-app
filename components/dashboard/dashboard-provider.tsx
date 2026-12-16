@@ -1,0 +1,122 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type {
+  BerandaSnapshot,
+  BerandaStats,
+  DashboardTask,
+  OrbStatus,
+  Persona,
+  PillarCategory,
+} from "@/lib/types/dashboard";
+import type { CreateTaskInput } from "@/lib/validators/dashboard";
+import { calculateBerandaStats, deriveOrbStatuses } from "@/lib/utils";
+
+interface DashboardContextValue {
+  user: BerandaSnapshot["user"];
+  persona: Persona;
+  setPersona: (persona: Persona) => void;
+  streakDays: number;
+  holidayQuotaLeft: number;
+  holidayQuotaMax: number;
+  tasks: DashboardTask[];
+  stats: BerandaStats;
+  orbStatuses: Record<PillarCategory, OrbStatus>;
+  addTask: (input: CreateTaskInput) => void;
+  toggleTask: (taskId: string) => void;
+  deleteTask: (taskId: string) => void;
+}
+
+const DashboardContext = createContext<DashboardContextValue | null>(null);
+
+interface DashboardProviderProps {
+  initialSnapshot: BerandaSnapshot;
+  children: React.ReactNode;
+}
+
+export function DashboardProvider({
+  initialSnapshot,
+  children,
+}: DashboardProviderProps) {
+  const [persona, setPersona] = useState<Persona>(initialSnapshot.user.persona);
+  const [tasks, setTasks] = useState<DashboardTask[]>(initialSnapshot.tasks);
+  const nextTaskIdRef = useRef(initialSnapshot.tasks.length + 1);
+
+  const addTask = useCallback((input: CreateTaskInput) => {
+    const id = `task-${nextTaskIdRef.current++}`;
+    const nextTask: DashboardTask = {
+      id,
+      title: input.title,
+      category: input.category,
+      meta: input.meta,
+      completed: false,
+    };
+    setTasks((prev) => [...prev, nextTask]);
+  }, []);
+
+  const toggleTask = useCallback((taskId: string) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === taskId ? { ...task, completed: !task.completed } : task
+      )
+    );
+  }, []);
+
+  const deleteTask = useCallback((taskId: string) => {
+    setTasks((prev) => prev.filter((task) => task.id !== taskId));
+  }, []);
+
+  const stats = useMemo(() => calculateBerandaStats(tasks), [tasks]);
+  const orbStatuses = useMemo(() => deriveOrbStatuses(tasks), [tasks]);
+
+  const value = useMemo<DashboardContextValue>(
+    () => ({
+      user: { ...initialSnapshot.user, persona },
+      persona,
+      setPersona,
+      streakDays: initialSnapshot.streakDays,
+      holidayQuotaLeft: initialSnapshot.holidayQuotaLeft,
+      holidayQuotaMax: initialSnapshot.holidayQuotaMax,
+      tasks,
+      stats,
+      orbStatuses,
+      addTask,
+      toggleTask,
+      deleteTask,
+    }),
+    [
+      initialSnapshot.user,
+      initialSnapshot.streakDays,
+      initialSnapshot.holidayQuotaLeft,
+      initialSnapshot.holidayQuotaMax,
+      persona,
+      tasks,
+      stats,
+      orbStatuses,
+      addTask,
+      toggleTask,
+      deleteTask,
+    ]
+  );
+
+  return (
+    <DashboardContext.Provider value={value}>
+      {children}
+    </DashboardContext.Provider>
+  );
+}
+
+export function useDashboard() {
+  const context = useContext(DashboardContext);
+  if (!context) {
+    throw new Error("useDashboard must be used within a DashboardProvider");
+  }
+  return context;
+}
