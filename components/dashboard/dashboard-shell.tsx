@@ -50,10 +50,10 @@ const NAV_ITEMS: readonly NavItem[] = [
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, persona, streakDays } = useDashboard();
+  const { user, theme, streakDays } = useDashboard();
 
   return (
-    <div className="dash-root" data-persona={persona}>
+    <div className="dash-root" data-theme={theme}>
       <div className="dash-backdrop" aria-hidden="true" />
 
       <div className="app-shell">

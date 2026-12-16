@@ -1,4 +1,6 @@
-export type Persona = "cowok" | "cewek";
+export type Gender = "male" | "female";
+
+export type DashboardTheme = "mint" | "lavender";
 
 // 4 Pilar resmi BeHealth — TANPA kategori "umum"
 export type PillarCategory = "digital" | "body" | "fuel" | "soul";
@@ -25,7 +27,7 @@ export interface BerandaSnapshot {
     name: string;
     initial: string;
     motto: string;
-    persona: Persona;
+    gender: Gender;
   };
   streakDays: number;
   holidayQuotaLeft: number;

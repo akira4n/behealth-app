@@ -47,7 +47,7 @@ export function TaskMandiriBoard({
           <span
             className={cn(
               "text-[13px] font-extrabold",
-              stats.isStreakSafe ? "text-emerald-ink" : "text-amber-ink"
+              stats.isStreakSafe ? "streak-ratio-safe" : "text-amber-ink"
             )}
           >
             {stats.completedCount} / {stats.totalCount}

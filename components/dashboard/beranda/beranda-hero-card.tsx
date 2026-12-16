@@ -3,13 +3,11 @@
 import { GlassCard } from "@/components/ui/glass-card";
 import { MascotAvatar } from "@/components/dashboard/mascot-avatar";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
-import { cn } from "@/lib/utils";
 
 export function BerandaHeroCard() {
   const {
     user,
-    persona,
-    setPersona,
+    gender,
     streakDays,
     holidayQuotaLeft,
     holidayQuotaMax,
@@ -22,28 +20,6 @@ export function BerandaHeroCard() {
     <GlassCard className="beranda-hero-card">
       <div className="beranda-left-col">
         <div className="greeting-copy">
-          <div
-            className="persona-switcher"
-            role="group"
-            aria-label="Pilih karakter maskot"
-          >
-            <button
-              type="button"
-              className={cn("persona-btn", persona === "cowok" && "active")}
-              aria-pressed={persona === "cowok"}
-              onClick={() => setPersona("cowok")}
-            >
-              Cowok
-            </button>
-            <button
-              type="button"
-              className={cn("persona-btn", persona === "cewek" && "active")}
-              aria-pressed={persona === "cewek"}
-              onClick={() => setPersona("cewek")}
-            >
-              Cewek
-            </button>
-          </div>
           <h1>Halo, {user.name}!</h1>
           <p>{user.motto}</p>
         </div>
@@ -87,7 +63,7 @@ export function BerandaHeroCard() {
 
       {/* Floating Personalized Character + Floating Progress Bars */}
       <div className="beranda-mascot-stage">
-        <MascotAvatar persona={persona} />
+        <MascotAvatar gender={gender} />
 
         <div className="float-prog fp-energy">
           <div className="fp-head">

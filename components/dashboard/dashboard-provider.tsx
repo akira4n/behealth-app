@@ -12,17 +12,22 @@ import type {
   BerandaSnapshot,
   BerandaStats,
   DashboardTask,
+  DashboardTheme,
+  Gender,
   OrbStatus,
-  Persona,
   PillarCategory,
 } from "@/lib/types/dashboard";
 import type { CreateTaskInput } from "@/lib/validators/dashboard";
-import { calculateBerandaStats, deriveOrbStatuses } from "@/lib/utils";
+import {
+  calculateBerandaStats,
+  deriveOrbStatuses,
+  resolveDashboardTheme,
+} from "@/lib/utils";
 
 interface DashboardContextValue {
   user: BerandaSnapshot["user"];
-  persona: Persona;
-  setPersona: (persona: Persona) => void;
+  gender: Gender;
+  theme: DashboardTheme;
   streakDays: number;
   holidayQuotaLeft: number;
   holidayQuotaMax: number;
@@ -45,9 +50,11 @@ export function DashboardProvider({
   initialSnapshot,
   children,
 }: DashboardProviderProps) {
-  const [persona, setPersona] = useState<Persona>(initialSnapshot.user.persona);
   const [tasks, setTasks] = useState<DashboardTask[]>(initialSnapshot.tasks);
   const nextTaskIdRef = useRef(initialSnapshot.tasks.length + 1);
+
+  const gender = initialSnapshot.user.gender;
+  const theme = resolveDashboardTheme(gender);
 
   const addTask = useCallback((input: CreateTaskInput) => {
     const id = `task-${nextTaskIdRef.current++}`;
@@ -78,9 +85,9 @@ export function DashboardProvider({
 
   const value = useMemo<DashboardContextValue>(
     () => ({
-      user: { ...initialSnapshot.user, persona },
-      persona,
-      setPersona,
+      user: initialSnapshot.user,
+      gender,
+      theme,
       streakDays: initialSnapshot.streakDays,
       holidayQuotaLeft: initialSnapshot.holidayQuotaLeft,
       holidayQuotaMax: initialSnapshot.holidayQuotaMax,
@@ -96,7 +103,8 @@ export function DashboardProvider({
       initialSnapshot.streakDays,
       initialSnapshot.holidayQuotaLeft,
       initialSnapshot.holidayQuotaMax,
-      persona,
+      gender,
+      theme,
       tasks,
       stats,
       orbStatuses,

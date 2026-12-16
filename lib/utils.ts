@@ -3,6 +3,8 @@ import { twMerge } from "tailwind-merge";
 import type {
   BerandaStats,
   DashboardTask,
+  DashboardTheme,
+  Gender,
   OrbStatus,
   PillarCategory,
 } from "@/lib/types/dashboard";
@@ -24,6 +26,10 @@ export const PILLAR_LABELS: Record<PillarCategory, string> = {
   fuel: "Fuel",
   soul: "Soul",
 };
+
+export function resolveDashboardTheme(gender: Gender): DashboardTheme {
+  return gender === "female" ? "lavender" : "mint";
+}
 
 export function calculateBerandaStats(tasks: DashboardTask[]): BerandaStats {
   const totalCount = tasks.length;

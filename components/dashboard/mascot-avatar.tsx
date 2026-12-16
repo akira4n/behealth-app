@@ -1,27 +1,27 @@
 "use client";
 
 import { useId } from "react";
-import type { Persona } from "@/lib/types/dashboard";
+import type { Gender } from "@/lib/types/dashboard";
 import { cn } from "@/lib/utils";
 
 interface MascotAvatarProps {
-  persona: Persona;
+  gender: Gender;
   className?: string;
 }
 
-export function MascotAvatar({ persona, className }: MascotAvatarProps) {
+export function MascotAvatar({ gender, className }: MascotAvatarProps) {
   const uid = useId();
   const outfitGradId = `${uid}-outfit`;
   const skinGradId = `${uid}-skin`;
 
-  if (persona === "cewek") {
+  if (gender === "female") {
     return (
       <svg
         className={cn("persona-svg", className)}
         viewBox="0 0 280 280"
         fill="none"
         role="img"
-        aria-label="Karakter Cewek"
+        aria-label="Karakter Perempuan"
       >
         <defs>
           <linearGradient
@@ -183,7 +183,7 @@ export function MascotAvatar({ persona, className }: MascotAvatarProps) {
       viewBox="0 0 280 280"
       fill="none"
       role="img"
-      aria-label="Karakter Cowok"
+      aria-label="Karakter Laki-Laki"
     >
       <defs>
         <linearGradient

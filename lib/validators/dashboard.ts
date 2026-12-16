@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const pillarCategorySchema = z.enum(["digital", "body", "fuel", "soul"]);
-export const personaSchema = z.enum(["cowok", "cewek"]);
+export const genderSchema = z.enum(["male", "female"]);
 
 export const createTaskSchema = z.object({
   title: z
