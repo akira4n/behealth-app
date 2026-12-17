@@ -41,6 +41,25 @@ export const updateProfileNameSchema = z.object({
     .max(40, "Nama maksimal 40 karakter"),
 });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Masukkan kata sandi lama"),
+    newPassword: z
+      .string()
+      .min(8, "Kata sandi baru minimal 8 karakter")
+      .max(72, "Kata sandi baru maksimal 72 karakter"),
+    confirmPassword: z.string().min(1, "Konfirmasi kata sandi baru"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Konfirmasi kata sandi tidak cocok",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "Kata sandi baru harus berbeda dari kata sandi lama",
+    path: ["newPassword"],
+  });
+
 export type BodyTaskInput = z.infer<typeof bodyTaskSchema>;
 export type SoulReadingInput = z.infer<typeof soulReadingSchema>;
 export type UpdateProfileNameInput = z.infer<typeof updateProfileNameSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
