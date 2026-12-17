@@ -51,11 +51,6 @@ function formatDurationLabel(minutes: number): string {
   return `${minutes} mnt`;
 }
 
-function formatCompletedMeta(mode: DigitalPresetKey, minutes: number): string {
-  const dur = minutes === 60 ? "1 Jam" : `${minutes}m`;
-  return mode === "eye_detox" ? `${dur} Detox Layar` : `${dur} Sesi Fokus`;
-}
-
 export function FocusWorkspace() {
   const { gender, tasks, completeDigitalSession } = useDashboard();
 
@@ -130,10 +125,7 @@ export function FocusWorkspace() {
   useEffect(() => {
     if (secondsLeft === 0 && hasActiveRunRef.current) {
       hasActiveRunRef.current = false;
-      completeDigitalSession(
-        selectedMode,
-        formatCompletedMeta(selectedMode, durationMinutes)
-      );
+      completeDigitalSession(selectedMode, durationMinutes);
     }
   }, [secondsLeft, selectedMode, durationMinutes, completeDigitalSession]);
 

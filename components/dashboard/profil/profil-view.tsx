@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Eye,
@@ -17,6 +16,8 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Modal } from "@/components/ui/modal";
 import { TactileButton } from "@/components/ui/tactile-button";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
+import { logoutAction } from "@/lib/actions/auth";
+import { changePasswordAction } from "@/lib/actions/profile";
 import { cn } from "@/lib/utils";
 import {
   changePasswordSchema,
@@ -30,7 +31,6 @@ const GENDER_OPTIONS: readonly { value: Gender; label: string }[] = [
 ] as const;
 
 export function ProfilView() {
-  const router = useRouter();
   const { user, updateUserName, updateUserGender } = useDashboard();
 
   // --- Inline Name Edit ---
@@ -54,9 +54,11 @@ export function ProfilView() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+  const [savingPassword, setSavingPassword] = useState(false);
 
   // --- Modal Logout ---
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const genderLabel = user.gender === "male" ? "Laki-laki" : "Perempuan";
 
@@ -108,7 +110,7 @@ export function ProfilView() {
     setPasswordModalOpen(true);
   }
 
-  function handleSavePassword(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSavePassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = changePasswordSchema.safeParse({
       currentPassword,
@@ -122,17 +124,30 @@ export function ProfilView() {
       return;
     }
 
-    setPasswordModalOpen(false);
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+    setSavingPassword(true);
     setPasswordError(null);
-    setPasswordSuccess("Kata sandi berhasil diperbarui!");
+    try {
+      const res = await changePasswordAction(parsed.data);
+      if ("error" in res) {
+        setPasswordError(res.error);
+        return;
+      }
+
+      setPasswordModalOpen(false);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSuccess("Kata sandi berhasil diperbarui!");
+    } catch {
+      setPasswordError("Gagal menyimpan kata sandi baru. Coba lagi.");
+    } finally {
+      setSavingPassword(false);
+    }
   }
 
-  function handleConfirmLogout() {
-    setLogoutModalOpen(false);
-    router.push("/");
+  async function handleConfirmLogout() {
+    setLoggingOut(true);
+    await logoutAction();
   }
 
   return (
@@ -516,8 +531,12 @@ export function ProfilView() {
             >
               Batal
             </button>
-            <TactileButton type="submit" className="px-4 py-2 text-sm">
-              Simpan Password
+            <TactileButton
+              type="submit"
+              disabled={savingPassword}
+              className="px-4 py-2 text-sm"
+            >
+              {savingPassword ? "Menyimpan..." : "Simpan Password"}
             </TactileButton>
           </div>
         </form>
@@ -547,10 +566,11 @@ export function ProfilView() {
             <button
               type="button"
               onClick={handleConfirmLogout}
+              disabled={loggingOut}
               className="btn-logout-confirm"
             >
               <LogOut className="h-4 w-4" />
-              <span>Ya, Keluar</span>
+              <span>{loggingOut ? "Keluar..." : "Ya, Keluar"}</span>
             </button>
           </div>
         </div>

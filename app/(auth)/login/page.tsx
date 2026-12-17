@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
+import { RedirectIfAuthenticated } from "@/components/auth/redirect-if-authenticated";
 
 export const metadata: Metadata = {
   title: "Masuk — BeHealth",
@@ -8,5 +10,12 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <LoginForm />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <RedirectIfAuthenticated />
+      </Suspense>
+      <LoginForm />
+    </>
+  );
 }

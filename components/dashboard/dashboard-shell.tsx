@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  AlertCircle,
   ChevronDown,
   Clock,
   Droplets,
@@ -12,6 +13,7 @@ import {
   Share2,
   Sparkles,
   User,
+  X,
   Zap,
 } from "lucide-react";
 import { BeHealthLogo } from "@/components/ui/behealth-logo";
@@ -44,7 +46,8 @@ const PEMULIHAN_SUBITEMS = [
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, theme, streakDays } = useDashboard();
+  const { user, theme, streakDays, syncError, dismissSyncError } =
+    useDashboard();
 
   const isOnPemulihan = pathname.startsWith("/dashboard/pemulihan");
 
@@ -90,10 +93,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         {/* Desktop Left Navigation Rail */}
         <aside className="left-rail" aria-label="Navigasi Dashboard BeHealth">
           <div>
-            <Link href="/" className="rail-brand">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/" className="rail-brand">
               <BeHealthLogo className="rail-brand-icon" />
               <span className="rail-brand-word">BeHealth</span>
-            </Link>
+            </a>
 
             <nav className="rail-nav">
               <Link
@@ -216,9 +220,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="rail-footer">
-            <Link href="/" className="rail-back-btn">
-              Landing Page
-            </Link>
             <Link href="/dashboard/profil" className="rail-user-pill">
               <div className="rail-avatar">{user.initial}</div>
               <div className="rail-user-meta">
@@ -345,6 +346,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <span>Profil</span>
         </Link>
       </nav>
+
+      {/* Toast Error Sinkronisasi */}
+      {syncError ? (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="fixed right-4 bottom-24 z-50 flex max-w-sm items-start gap-2.5 rounded-2xl border border-rose-200 bg-white/95 px-4 py-3 text-xs font-bold text-rose-700 shadow-lg backdrop-blur-md lg:bottom-6"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+          <span className="flex-1 leading-relaxed">{syncError}</span>
+          <button
+            type="button"
+            onClick={dismissSyncError}
+            aria-label="Tutup pesan error"
+            className="rounded-lg p-0.5 text-rose-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

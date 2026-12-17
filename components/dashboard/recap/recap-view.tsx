@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { toBlob } from "html-to-image";
 import {
   Calendar,
   CalendarRange,
@@ -58,7 +57,8 @@ export function RecapView() {
   const [cardTheme, setCardTheme] = useState<RecapCardTheme>(
     theme === "lavender" ? "lavender" : "mint"
   );
-  const [generatedKey, setGeneratedKey] = useState<number>(1);
+  const [hasGenerated, setHasGenerated] = useState<boolean>(false);
+  const [generatedKey, setGeneratedKey] = useState<number>(0);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [copiedCaption, setCopiedCaption] = useState<boolean>(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -194,6 +194,7 @@ export function RecapView() {
       : `behealth-recap-mingguan-${todayIso || "7-hari"}.png`;
 
   function handleGenerateCard() {
+    setHasGenerated(true);
     setGeneratedKey((prev) => prev + 1);
     setStatusNotice(
       period === "daily"
@@ -204,6 +205,7 @@ export function RecapView() {
 
   async function renderCardBlob(): Promise<Blob | null> {
     if (!cardRef.current) return null;
+    const { toBlob } = await import("html-to-image");
     // Yield agar state tombol "Memproses..." langsung ter-render sebelum capture
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
@@ -467,7 +469,7 @@ export function RecapView() {
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <TactileButton
               onClick={handleDownloadPng}
-              disabled={isExporting}
+              disabled={!hasGenerated || isExporting}
               className="w-full py-2.5 text-xs"
             >
               <Download className="h-4 w-4" />
@@ -477,7 +479,7 @@ export function RecapView() {
             <TactileButton
               variant="outline"
               onClick={handleNativeShare}
-              disabled={isExporting}
+              disabled={!hasGenerated || isExporting}
               className="w-full py-2.5 text-xs"
             >
               <Share2 className="h-4 w-4" />
@@ -522,34 +524,56 @@ export function RecapView() {
         </div>
 
         <div ref={stageRef} className="recap-stage-canvas">
-          <div
-            className="recap-scale-frame"
-            style={{
-              width: `${Math.round(CARD_BASE_WIDTH * previewScale)}px`,
-              height: `${Math.round(CARD_BASE_HEIGHT * previewScale)}px`,
-            }}
-          >
+          {!hasGenerated ? (
+            <div className="recap-placeholder-stage">
+              <span className="recap-placeholder-icon" aria-hidden="true">
+                <Sparkles className="h-6 w-6" />
+              </span>
+              <strong>Pratinjau Belum Di-generate</strong>
+              <p>
+                Pilih periode &amp; tema warna kartu di sebelah kiri, lalu
+                tekan <strong>Generate Kartu Recap</strong> untuk merender
+                kartu Story (9:16).
+              </p>
+              <TactileButton
+                type="button"
+                onClick={handleGenerateCard}
+                className="mt-1 px-4 py-2 text-xs"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Generate Sekarang</span>
+              </TactileButton>
+            </div>
+          ) : (
             <div
-              className="recap-scale-inner"
+              className="recap-scale-frame"
               style={{
-                transform: `scale(${previewScale})`,
+                width: `${Math.round(CARD_BASE_WIDTH * previewScale)}px`,
+                height: `${Math.round(CARD_BASE_HEIGHT * previewScale)}px`,
               }}
             >
-              <RecapCard
-                ref={cardRef}
-                period={period}
-                cardTheme={cardTheme}
-                userName={user.name}
-                motto={user.motto}
-                gender={user.gender}
-                streakDays={streakDays}
-                isStreakSafe={stats.isStreakSafe}
-                dailyRecord={selectedDailyRecord}
-                weeklySummary={weeklySummary}
-                animatePulseKey={generatedKey}
-              />
+              <div
+                className="recap-scale-inner"
+                style={{
+                  transform: `scale(${previewScale})`,
+                }}
+              >
+                <RecapCard
+                  ref={cardRef}
+                  period={period}
+                  cardTheme={cardTheme}
+                  userName={user.name}
+                  motto={user.motto}
+                  gender={user.gender}
+                  streakDays={streakDays}
+                  isStreakSafe={stats.isStreakSafe}
+                  dailyRecord={selectedDailyRecord}
+                  weeklySummary={weeklySummary}
+                  animatePulseKey={generatedKey}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </GlassCard>
     </div>

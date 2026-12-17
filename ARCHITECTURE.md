@@ -106,8 +106,22 @@ Perhatikan bahwa `next.config.ts` mengaktifkan `cacheComponents: true` dan `part
 
 ## 5. Rancangan Skema Database (Neon / PostgreSQL)
 
-> **Status: TBD (Menunggu Finalisasi Alur)**
-> Rancangan tabel dan relasi di `lib/db/schema.ts` akan dilengkapi setelah alur aplikasi dan kebutuhan data tiap fitur difinalisasi bersama tim.
+Skema resmi di `lib/db/schema.ts` menggunakan **Drizzle ORM** + `@neondatabase/serverless` dengan 6 tabel inti:
+
+| Tabel | Fungsi | Kolom Utama |
+| :--- | :--- | :--- |
+| `users` | Akun pengguna & personalisasi tema | `id` (uuid PK), `name`, `email` (unique), `password_hash`, `gender` (`male` \| `female`), `motto`, `timezone` (`Asia/Jakarta`) |
+| `sessions` | Sesi login custom (`HttpOnly` cookie) | `id` (SHA-256 token hash PK), `user_id` (FK), `remember_me`, `expires_at`, `created_at` |
+| `daily_fuel_logs` | Tracker hidrasi & 3 slot makan per hari | `id`, `user_id`, `log_date`, `water_glasses` (`0..8`), `meal_pagi`, `meal_siang`, `meal_malam` • Unique `(user_id, log_date)` |
+| `daily_activities` | Log harian pilar `digital`, `body`, `soul` | `id`, `user_id`, `log_date`, `category`, `title`, `completed`, `digital_preset`, `duration_minutes`, `body_value`, `body_unit`, `soul_type`, `soul_pages`, `client_event_id` |
+| `focus_kanban_cards` | Papan Kanban lintas hari di Ruang Fokus | `id`, `user_id`, `title`, `status` (`todo` \| `in_progress` \| `done`), `position` |
+| `holiday_rest_days` | Pelindung streak otomatis (reset tiap Minggu) | `id`, `user_id`, `rest_date`, `week_start_date` • Unique `(user_id, rest_date)` |
+
+### 5.1 Aturan Domain Backend
+- **Body & Soul** terikat `log_date` hari ini (timezone user); esok hari daftar hari ini reset bersih, sementara aktivitas `completed = true` tetap tampil pada riwayat 28 hari, kalender, dan Recap.
+- **Fuel** disimpan sebagai singleton harian (`daily_fuel_logs`), dan status task `water_2l` serta `healthy_meals_3x` di Beranda di-derive langsung dari tabel ini.
+- **Kanban** bersifat independen & lintas hari (tidak terikat `log_date` dan tidak memengaruhi streak).
+- **Kuota Libur** dievaluasi secara *lazy* saat dashboard dibuka: maksimal 2 tiket per minggu (reset tiap hari Minggu), otomatis menahan streak tanpa menambah +1 saat hari terlewat, dan tidak memotong tiket apabila streak sudah `0`.
 
 ---
 
