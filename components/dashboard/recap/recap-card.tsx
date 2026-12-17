@@ -4,10 +4,10 @@ import { forwardRef } from "react";
 import { Check, Clock, Droplets, Sparkles, Zap } from "lucide-react";
 import { MascotAvatar } from "@/components/dashboard/mascot-avatar";
 import { StreakFlameIcon } from "@/components/dashboard/beranda/streak-flame-icon";
+import { BeHealthLogo } from "@/components/ui/behealth-logo";
 import { cn, PILLAR_LABELS } from "@/lib/utils";
 import type {
   CalendarDayRecord,
-  CompletedTaskLog,
   Gender,
   PillarCategory,
 } from "@/lib/types/dashboard";
@@ -128,45 +128,10 @@ export const RecapCard = forwardRef<HTMLDivElement, RecapCardProps>(
           {/* Header Brand + Period Pill */}
           <div className="recap-card-top">
             <div className="recap-brand">
-              <svg
+              <BeHealthLogo
+                variant="monochrome"
                 className="recap-brand-mark"
-                viewBox="0 0 36 36"
-                fill="none"
-                aria-hidden="true"
-              >
-                <rect
-                  x="2"
-                  y="2"
-                  width="32"
-                  height="32"
-                  rx="10"
-                  fill="currentColor"
-                  opacity="0.18"
-                />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="8.5"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                />
-                <ellipse
-                  cx="18"
-                  cy="18"
-                  rx="4"
-                  ry="8.5"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                />
-                <line
-                  x1="9.5"
-                  y1="18"
-                  x2="26.5"
-                  y2="18"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                />
-              </svg>
+              />
               <span>BeHealth</span>
             </div>
 

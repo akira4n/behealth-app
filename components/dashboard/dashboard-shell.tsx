@@ -14,6 +14,7 @@ import {
   User,
   Zap,
 } from "lucide-react";
+import { BeHealthLogo } from "@/components/ui/behealth-logo";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
 import { cn } from "@/lib/utils";
 
@@ -90,46 +91,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <aside className="left-rail" aria-label="Navigasi Dashboard BeHealth">
           <div>
             <Link href="/" className="rail-brand">
-              <svg
-                className="rail-brand-icon"
-                viewBox="0 0 36 36"
-                fill="none"
-                aria-hidden="true"
-              >
-                <rect
-                  x="2"
-                  y="2"
-                  width="32"
-                  height="32"
-                  rx="10"
-                  fill="var(--emerald)"
-                  stroke="var(--emerald-lip)"
-                  strokeWidth="2"
-                />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="8.5"
-                  stroke="var(--white)"
-                  strokeWidth="2"
-                />
-                <ellipse
-                  cx="18"
-                  cy="18"
-                  rx="4"
-                  ry="8.5"
-                  stroke="var(--white)"
-                  strokeWidth="1.8"
-                />
-                <line
-                  x1="9.5"
-                  y1="18"
-                  x2="26.5"
-                  y2="18"
-                  stroke="var(--white)"
-                  strokeWidth="1.8"
-                />
-              </svg>
+              <BeHealthLogo className="rail-brand-icon" />
               <span className="rail-brand-word">BeHealth</span>
             </Link>
 
