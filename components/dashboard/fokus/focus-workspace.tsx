@@ -25,6 +25,7 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { TactileButton } from "@/components/ui/tactile-button";
 import { MascotAvatar } from "@/components/dashboard/mascot-avatar";
 import { FocusHistoryTable } from "@/components/dashboard/fokus/focus-history-table";
+import { FocusKanbanBoard } from "@/components/dashboard/fokus/focus-kanban-board";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
 import { cn, DIGITAL_PRESETS } from "@/lib/utils";
 import type { DigitalPresetKey } from "@/lib/types/dashboard";
@@ -515,6 +516,8 @@ export function FocusWorkspace() {
           </div>
         </div>
       </GlassCard>
+
+      <FocusKanbanBoard />
 
       <FocusHistoryTable />
 
