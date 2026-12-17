@@ -3,19 +3,22 @@ import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 
 const fredoka = Fredoka({
-  weight: ["600", "700"],
   variable: "--font-fredoka",
   subsets: ["latin"],
+  weight: ["600", "700"],
 });
 
 const nunito = Nunito({
-  weight: ["500", "600", "700", "800"],
   variable: "--font-nunito",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
-  title: "BeHealth — Keseimbangan Hidup Digital Sehari-hari",
+  title: {
+    default: "BeHealth — Keseimbangan Hidup Digital Sehari-hari",
+    template: "%s | BeHealth",
+  },
   description:
     "BeHealth membantu kamu menjaga kesehatan mata, tubuh, asupan air, dan ketenangan pikiran setiap hari tanpa rasa terbebani.",
 };
