@@ -67,6 +67,22 @@ export const kanbanCardSchema = z.object({
     .max(80, "Judul tugas maksimal 80 karakter"),
 });
 
+export const completeDigitalSessionSchema = z.object({
+  presetKey: z.enum(["eye_detox", "focus_work"]),
+  durationMinutes: z.number().int().min(1).max(240),
+});
+
+export const setWaterGlassesSchema = z.object({
+  glasses: z.number().int().min(0).max(8),
+});
+
+export const setMealSlotSchema = z.object({
+  slot: z.enum(["pagi", "siang", "malam"]),
+  done: z.boolean(),
+});
+
+export const kanbanStatusSchema = z.enum(["todo", "in_progress", "done"]);
+
 export type BodyTaskInput = z.infer<typeof bodyTaskSchema>;
 export type SoulReadingInput = z.infer<typeof soulReadingSchema>;
 export type UpdateProfileNameInput = z.infer<typeof updateProfileNameSchema>;

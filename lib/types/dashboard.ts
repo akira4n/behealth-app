@@ -95,6 +95,7 @@ export interface BerandaSnapshot {
   holidayQuotaMax: number;
   tasks: DashboardTask[];
   fuelTracker: FuelTrackerState;
+  kanbanCards: FocusKanbanCard[];
   history27Days: CalendarDayRecord[];
   todayMeta: CalendarDayMeta;
 }
