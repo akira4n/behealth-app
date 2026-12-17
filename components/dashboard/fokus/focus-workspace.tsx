@@ -521,6 +521,11 @@ export function FocusWorkspace() {
               role="dialog"
               aria-modal="true"
               aria-label={`Timer ${selectedModeTitle}`}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  handleCloseOverlay();
+                }
+              }}
             >
               <div
                 className={cn(
