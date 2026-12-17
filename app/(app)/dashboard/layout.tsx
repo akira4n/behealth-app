@@ -12,7 +12,10 @@ async function DashboardDataLoader({
   const initialSnapshot = await getTodayRhythm();
 
   return (
-    <DashboardProvider initialSnapshot={initialSnapshot}>
+    <DashboardProvider
+      key={initialSnapshot.user.email}
+      initialSnapshot={initialSnapshot}
+    >
       <DashboardShell>{children}</DashboardShell>
     </DashboardProvider>
   );

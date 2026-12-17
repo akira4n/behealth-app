@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
@@ -63,6 +64,7 @@ export async function registerAction(
     .returning({ id: users.id });
 
   await createSession(created.id, true);
+  revalidatePath("/", "layout");
   redirect("/dashboard");
 }
 
@@ -104,10 +106,12 @@ export async function loginAction(
   }
 
   await createSession(account.id, parsed.data.rememberMe);
+  revalidatePath("/", "layout");
   redirect("/dashboard");
 }
 
-export async function logoutAction(): Promise<void> {
+export async function logoutAction(): Promise<{ ok: true }> {
   await destroyCurrentSession();
-  redirect("/");
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
