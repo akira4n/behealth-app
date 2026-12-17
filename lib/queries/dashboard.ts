@@ -12,7 +12,7 @@ import type {
  * Ubah konstanta ini ("male" | "female") untuk menguji tampilan Beranda
  * laki-laki vs perempuan sebelum halaman pendaftaran akun & Auth dihubungkan.
  */
-export const ACTIVE_MOCK_GENDER: Gender = "male";
+export const ACTIVE_MOCK_GENDER: Gender = "female";
 
 const WEEKDAY_SHORT_ID = [
   "Min",
@@ -399,14 +399,6 @@ const MOCK_BERANDA_BY_GENDER: Record<Gender, BerandaSnapshot> = {
     holidayQuotaMax: 2,
     tasks: [
       {
-        id: "digital-focus_work",
-        title: "Fokus Kerja",
-        category: "digital",
-        meta: "25m Sesi Fokus",
-        completed: true,
-        presetKey: "focus_work",
-      },
-      {
         id: "fuel-water_2l",
         title: "Minum Air ±2 Liter / Hari",
         category: "fuel",
@@ -461,14 +453,6 @@ const MOCK_BERANDA_BY_GENDER: Record<Gender, BerandaSnapshot> = {
     holidayQuotaLeft: 2,
     holidayQuotaMax: 2,
     tasks: [
-      {
-        id: "digital-eye_detox",
-        title: "Istirahat Mata / Detox",
-        category: "digital",
-        meta: "15m Detox Layar",
-        completed: true,
-        presetKey: "eye_detox",
-      },
       {
         id: "fuel-water_2l",
         title: "Minum Air ±2 Liter / Hari",
