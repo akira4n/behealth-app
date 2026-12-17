@@ -59,7 +59,16 @@ export const changePasswordSchema = z
     path: ["newPassword"],
   });
 
+export const kanbanCardSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, "Judul tugas minimal 2 karakter")
+    .max(80, "Judul tugas maksimal 80 karakter"),
+});
+
 export type BodyTaskInput = z.infer<typeof bodyTaskSchema>;
 export type SoulReadingInput = z.infer<typeof soulReadingSchema>;
 export type UpdateProfileNameInput = z.infer<typeof updateProfileNameSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type KanbanCardInput = z.infer<typeof kanbanCardSchema>;

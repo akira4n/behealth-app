@@ -19,6 +19,14 @@ export type SoulReadingType = "buku" | "kitab_suci" | "artikel";
 
 export type BodyUnit = "menit" | "rep";
 
+export type KanbanStatus = "todo" | "in_progress" | "done";
+
+export interface FocusKanbanCard {
+  id: string;
+  title: string;
+  status: KanbanStatus;
+}
+
 export interface BodyMetric {
   value: number;
   unit: BodyUnit;

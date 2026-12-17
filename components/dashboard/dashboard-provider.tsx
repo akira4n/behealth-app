@@ -15,9 +15,11 @@ import type {
   DashboardTask,
   DashboardTheme,
   DigitalPresetKey,
+  FocusKanbanCard,
   FuelPresetKey,
   FuelTrackerState,
   Gender,
+  KanbanStatus,
   MealSlot,
   OrbStatus,
   PillarCategory,
@@ -48,6 +50,13 @@ interface DashboardContextValue {
   stats: BerandaStats;
   orbStatuses: Record<PillarCategory, OrbStatus>;
   calendarDays: CalendarDayRecord[];
+  // Kanban Ruang Fokus (independen, tidak mempengaruhi streak)
+  kanbanCards: FocusKanbanCard[];
+  addKanbanCard: (title: string) => void;
+  moveKanbanCard: (cardId: string, status: KanbanStatus) => void;
+  editKanbanCard: (cardId: string, title: string) => void;
+  deleteKanbanCard: (cardId: string) => void;
+  clearDoneKanbanCards: () => void;
   // Digital (Ruang Fokus) — hanya tercatat lewat penyelesaian timer hingga 00:00
   completeDigitalSession: (key: DigitalPresetKey, customMeta?: string) => void;
   // Body (Ruang Pemulihan)
@@ -80,6 +89,12 @@ function countMealsDone(meals: Record<MealSlot, boolean>): number {
   );
 }
 
+const INITIAL_KANBAN_CARDS: FocusKanbanCard[] = [
+  { id: "kb-1", title: "Rapikan catatan materi kuliah", status: "todo" },
+  { id: "kb-2", title: "Selesaikan revisi desain UI", status: "in_progress" },
+  { id: "kb-3", title: "Review ringkasan progres mingguan", status: "done" },
+];
+
 export function DashboardProvider({
   initialSnapshot,
   children,
@@ -91,10 +106,45 @@ export function DashboardProvider({
   const [fuelTracker, setFuelTracker] = useState<FuelTrackerState>(
     initialSnapshot.fuelTracker
   );
+  const [kanbanCards, setKanbanCards] =
+    useState<FocusKanbanCard[]>(INITIAL_KANBAN_CARDS);
   const nextTaskIdRef = useRef(initialSnapshot.tasks.length + 10);
+  const nextKanbanIdRef = useRef(INITIAL_KANBAN_CARDS.length + 10);
 
   const gender = user.gender;
   const theme = resolveDashboardTheme(gender);
+
+  // --- Kanban Ruang Fokus (Independen) ---
+  const addKanbanCard = useCallback((title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    const id = `kb-${nextKanbanIdRef.current++}`;
+    setKanbanCards((prev) => [...prev, { id, title: trimmed, status: "todo" }]);
+  }, []);
+
+  const moveKanbanCard = useCallback((cardId: string, status: KanbanStatus) => {
+    setKanbanCards((prev) =>
+      prev.map((card) => (card.id === cardId ? { ...card, status } : card))
+    );
+  }, []);
+
+  const editKanbanCard = useCallback((cardId: string, title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    setKanbanCards((prev) =>
+      prev.map((card) =>
+        card.id === cardId ? { ...card, title: trimmed } : card
+      )
+    );
+  }, []);
+
+  const deleteKanbanCard = useCallback((cardId: string) => {
+    setKanbanCards((prev) => prev.filter((card) => card.id !== cardId));
+  }, []);
+
+  const clearDoneKanbanCards = useCallback(() => {
+    setKanbanCards((prev) => prev.filter((card) => card.status !== "done"));
+  }, []);
 
   // --- Digital (Ruang Fokus) ---
   const completeDigitalSession = useCallback(
@@ -395,6 +445,12 @@ export function DashboardProvider({
       stats,
       orbStatuses,
       calendarDays,
+      kanbanCards,
+      addKanbanCard,
+      moveKanbanCard,
+      editKanbanCard,
+      deleteKanbanCard,
+      clearDoneKanbanCards,
       completeDigitalSession,
       addBodyTask,
       editBodyTask,
@@ -420,6 +476,12 @@ export function DashboardProvider({
       stats,
       orbStatuses,
       calendarDays,
+      kanbanCards,
+      addKanbanCard,
+      moveKanbanCard,
+      editKanbanCard,
+      deleteKanbanCard,
+      clearDoneKanbanCards,
       completeDigitalSession,
       addBodyTask,
       editBodyTask,
