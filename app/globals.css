@@ -5351,6 +5351,201 @@
   }
 }
 
+/* ==========================================================================
+   BEHEALTH BUDDY SPEECH BUBBLE (BERANDA AI COACH)
+   ========================================================================== */
+.buddy-bubble {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(16, 185, 129, 0.28);
+  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.08);
+  animation: authFadeUp 0.28s ease both;
+}
+
+@media (min-width: 901px) {
+  .buddy-bubble::after {
+    content: "";
+    position: absolute;
+    right: -9px;
+    top: 52%;
+    width: 16px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1.5px solid rgba(16, 185, 129, 0.28);
+    border-right: 1.5px solid rgba(16, 185, 129, 0.28);
+    transform: translateY(-50%) rotate(45deg);
+    border-top-right-radius: 3px;
+  }
+}
+
+@media (max-width: 900px) {
+  .buddy-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 16px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.96);
+    border-right: 1.5px solid rgba(16, 185, 129, 0.28);
+    border-bottom: 1.5px solid rgba(16, 185, 129, 0.28);
+    transform: translateX(-50%) rotate(45deg);
+    border-bottom-right-radius: 3px;
+  }
+}
+
+[data-theme="lavender"] .buddy-bubble {
+  border-color: rgba(168, 85, 247, 0.28);
+  box-shadow: 0 12px 28px rgba(168, 85, 247, 0.09);
+}
+
+[data-theme="lavender"] .buddy-bubble::after {
+  border-color: rgba(168, 85, 247, 0.28);
+}
+
+.buddy-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.buddy-logo-avatar {
+  flex-shrink: 0;
+  animation: mascotFloat 4.2s ease-in-out infinite;
+}
+
+.buddy-logo-avatar.is-thinking {
+  animation: buddyThink 0.85s ease-in-out infinite;
+}
+
+@keyframes buddyThink {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+
+.buddy-name-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--emerald-tint);
+  color: var(--emerald-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+[data-theme="lavender"] .buddy-name-pill {
+  background: var(--violet-tint);
+  color: var(--violet-ink);
+}
+
+.buddy-quota-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate-muted);
+}
+
+.buddy-quota-text.is-low {
+  font-weight: 800;
+  color: #e11d48;
+}
+
+.buddy-speech-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.buddy-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--dash-canvas);
+  color: var(--slate-body);
+  font-size: 11px;
+  font-weight: 800;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.buddy-chip-btn:hover:not(:disabled) {
+  border-color: var(--emerald);
+  color: var(--emerald-ink);
+  background: var(--emerald-tint);
+  transform: translateY(-1px);
+}
+
+.buddy-chip-btn.is-active {
+  border-color: var(--emerald);
+  color: var(--emerald-ink);
+  background: var(--emerald-tint);
+}
+
+.buddy-chip-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+[data-theme="lavender"] .buddy-chip-btn:hover:not(:disabled),
+[data-theme="lavender"] .buddy-chip-btn.is-active {
+  border-color: var(--cewek-violet);
+  color: var(--violet-ink);
+  background: var(--violet-tint);
+}
+
+.buddy-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-tactile.buddy-btn-blue {
+  background: var(--blue);
+  border-bottom-color: var(--blue-lip);
+}
+
+.btn-tactile.buddy-btn-amber {
+  background: var(--amber);
+  border-bottom-color: var(--amber-lip);
+}
+
+.buddy-shimmer {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--slate-soft) 25%,
+    var(--slate-surface) 50%,
+    var(--slate-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: buddyShimmer 1.2s infinite;
+}
+
+@keyframes buddyShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

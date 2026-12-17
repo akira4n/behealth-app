@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/modal";
 import { TactileButton } from "@/components/ui/tactile-button";
 import { MascotAvatar } from "@/components/dashboard/mascot-avatar";
 import { StreakFlameIcon } from "@/components/dashboard/beranda/streak-flame-icon";
+import { BeHealthBuddyBubble } from "@/components/dashboard/beranda/behealth-buddy-bubble";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
 import { cn } from "@/lib/utils";
 
@@ -129,6 +130,8 @@ export function BerandaHeroCard() {
               </div>
             </button>
           </div>
+
+          <BeHealthBuddyBubble />
         </div>
 
         {/* Floating Personalized Character + Floating Progress Bars */}

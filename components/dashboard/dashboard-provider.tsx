@@ -34,6 +34,8 @@ import {
   editSoulReadingAction,
 } from "@/lib/actions/soul";
 import type {
+  AiCoachMood,
+  AiCoachSnapshot,
   BerandaSnapshot,
   BerandaStats,
   CalendarDayRecord,
@@ -103,6 +105,10 @@ interface DashboardContextValue {
   // Sinkronisasi / error toast
   syncError: string | null;
   dismissSyncError: () => void;
+  // BeHealth Buddy AI Coach (maks. 2x refresh/hari, tersimpan di DB)
+  aiCoach: AiCoachSnapshot;
+  aiCoachLoading: boolean;
+  refreshAiCoach: (mood?: AiCoachMood) => Promise<void>;
 }
 
 const DashboardContext = createContext<DashboardContextValue | null>(null);
@@ -130,6 +136,10 @@ export function DashboardProvider({
   const [user, setUser] = useState<BerandaSnapshot["user"]>(
     initialSnapshot.user
   );
+  const [aiCoach, setAiCoach] = useState<AiCoachSnapshot>(
+    initialSnapshot.aiCoach
+  );
+  const [aiCoachLoading, setAiCoachLoading] = useState(false);
   const [tasks, setTasks] = useState<DashboardTask[]>(initialSnapshot.tasks);
   const [fuelTracker, setFuelTracker] = useState<FuelTrackerState>(
     initialSnapshot.fuelTracker
@@ -801,6 +811,43 @@ export function DashboardProvider({
       });
   }, [notifySyncError]);
 
+  const refreshAiCoach = useCallback(
+    async (mood: AiCoachMood = "default") => {
+      if (aiCoachLoading) return;
+      if (aiCoach.refreshCount >= aiCoach.maxRefreshes) {
+        notifySyncError(
+          `Kuota saran AI hari ini sudah habis (${aiCoach.refreshCount}/${aiCoach.maxRefreshes}). Reset besok ya!`
+        );
+        return;
+      }
+
+      setAiCoachLoading(true);
+      try {
+        const res = await fetch("/api/ai/coach", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mood }),
+        });
+        const data = (await res.json()) as {
+          aiCoach?: AiCoachSnapshot;
+          error?: string;
+        };
+
+        if (data.aiCoach) {
+          setAiCoach(data.aiCoach);
+        }
+        if (!res.ok && data.error) {
+          notifySyncError(data.error);
+        }
+      } catch {
+        notifySyncError("Gagal memuat saran BeHealth Buddy. Coba lagi nanti.");
+      } finally {
+        setAiCoachLoading(false);
+      }
+    },
+    [aiCoach.maxRefreshes, aiCoach.refreshCount, aiCoachLoading, notifySyncError]
+  );
+
   const stats = useMemo(() => calculateBerandaStats(tasks), [tasks]);
   const orbStatuses = useMemo(
     () => deriveOrbStatuses(tasks, fuelTracker),
@@ -856,6 +903,9 @@ export function DashboardProvider({
       updateUserGender,
       syncError,
       dismissSyncError,
+      aiCoach,
+      aiCoachLoading,
+      refreshAiCoach,
     }),
     [
       user,
@@ -888,6 +938,9 @@ export function DashboardProvider({
       updateUserGender,
       syncError,
       dismissSyncError,
+      aiCoach,
+      aiCoachLoading,
+      refreshAiCoach,
     ]
   );
 

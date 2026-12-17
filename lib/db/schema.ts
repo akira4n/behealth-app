@@ -43,6 +43,11 @@ export const kanbanStatusEnum = pgEnum("kanban_status", [
   "done",
 ]);
 
+export const aiCoachSourceEnum = pgEnum("ai_coach_source", [
+  "gemini",
+  "fallback",
+]);
+
 // ============================================================================
 // 1. USERS & CUSTOM SESSIONS
 // ============================================================================
@@ -194,5 +199,34 @@ export const holidayRestDays = pgTable(
   (table) => [
     uniqueIndex("holiday_rest_user_date_uidx").on(table.userId, table.restDate),
     index("holiday_rest_user_week_idx").on(table.userId, table.weekStartDate),
+  ]
+);
+
+// ============================================================================
+// 6. DAILY AI COACH LOGS (CACHED PER USER PER DAY, MAX 2 REFRESHES/DAY)
+// ============================================================================
+
+export const dailyAiCoachLogs = pgTable(
+  "daily_ai_coach_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    logDate: date("log_date", { mode: "string" }).notNull(),
+    refreshCount: smallint("refresh_count").notNull().default(0),
+    speech: text("speech").notNull(),
+    burnoutSummary: text("burnout_summary").notNull(),
+    actionsJson: text("actions_json").notNull().default("[]"),
+    source: aiCoachSourceEnum("source").notNull().default("fallback"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("daily_ai_coach_user_date_uidx").on(
+      table.userId,
+      table.logDate
+    ),
   ]
 );
