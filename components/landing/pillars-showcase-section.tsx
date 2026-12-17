@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLanding, type PillarTab } from "./landing-context";
+import { PillarsPreviewStage } from "./pillars-preview-stage";
 
 const AUTO_NEXT_MS = 5000;
 const RING_RADIUS = 20;
@@ -247,7 +248,7 @@ export function PillarsShowcaseSection() {
             </div>
           </div>
 
-          {/* Right Column: Dashboard Feature Card Preview Stage (TBD) */}
+          {/* Right Column: Interactive Dashboard Feature Card Preview Stage */}
           <div
             className={`pillars-right-stage stage-accent-${activeItem.accent}`}
             role="tabpanel"
@@ -255,18 +256,14 @@ export function PillarsShowcaseSection() {
             aria-label={`Pratinjau fitur ${activeItem.name}`}
             onMouseEnter={() => setIsHoverPaused(true)}
             onMouseLeave={() => setIsHoverPaused(false)}
+            onFocusCapture={() => setIsHoverPaused(true)}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) {
+                setIsHoverPaused(false);
+              }
+            }}
           >
-            <div className="pillars-tbd-card">
-              <span className="pillars-tbd-icon">{activeItem.icon}</span>
-              <span className="pillars-tbd-badge">TBD</span>
-              <h3>
-                {activeItem.name} &mdash; {activeItem.category}
-              </h3>
-              <p>
-                Pratinjau card fitur asli dari Dashboard BeHealth akan
-                ditampilkan di sini setelah modul dashboard selesai dibuat.
-              </p>
-            </div>
+            <PillarsPreviewStage activeKey={activeItem.key} />
           </div>
         </div>
       </div>
