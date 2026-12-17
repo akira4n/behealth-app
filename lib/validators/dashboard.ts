@@ -83,8 +83,33 @@ export const setMealSlotSchema = z.object({
 
 export const kanbanStatusSchema = z.enum(["todo", "in_progress", "done"]);
 
+export const aiCoachMoodSchema = z.enum(["default", "tired", "boost", "gap"]);
+
+export const aiCoachActionSchema = z.object({
+  id: z.enum([
+    "add_water",
+    "add_stretch",
+    "add_soul",
+    "open_fokus",
+    "open_recap",
+  ]),
+  label: z.string().trim().min(2).max(40),
+  variant: z.enum(["emerald", "blue", "amber", "outline"]),
+});
+
+export const aiCoachLlmOutputSchema = z.object({
+  speech: z.string().trim().min(10).max(260),
+  burnoutSummary: z.string().trim().min(10).max(220),
+  actions: z.array(aiCoachActionSchema).min(1).max(2),
+});
+
+export const aiCoachRequestSchema = z.object({
+  mood: aiCoachMoodSchema.optional().default("default"),
+});
+
 export type BodyTaskInput = z.infer<typeof bodyTaskSchema>;
 export type SoulReadingInput = z.infer<typeof soulReadingSchema>;
 export type UpdateProfileNameInput = z.infer<typeof updateProfileNameSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type KanbanCardInput = z.infer<typeof kanbanCardSchema>;
+export type AiCoachLlmOutput = z.infer<typeof aiCoachLlmOutputSchema>;
