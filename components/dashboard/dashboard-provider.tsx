@@ -48,13 +48,8 @@ interface DashboardContextValue {
   stats: BerandaStats;
   orbStatuses: Record<PillarCategory, OrbStatus>;
   calendarDays: CalendarDayRecord[];
-  // Digital (Ruang Fokus)
-  toggleDigitalPresetActive: (key: DigitalPresetKey) => void;
-  setDigitalPresetCompleted: (
-    key: DigitalPresetKey,
-    completed: boolean,
-    customMeta?: string
-  ) => void;
+  // Digital (Ruang Fokus) — hanya tercatat lewat penyelesaian timer hingga 00:00
+  completeDigitalSession: (key: DigitalPresetKey, customMeta?: string) => void;
   // Body (Ruang Pemulihan)
   addBodyTask: (input: BodyTaskInput) => void;
   editBodyTask: (taskId: string, input: BodyTaskInput) => void;
@@ -69,6 +64,7 @@ interface DashboardContextValue {
   editSoulReading: (taskId: string, input: SoulReadingInput) => void;
   // Profil
   updateUserName: (name: string) => void;
+  updateUserGender: (gender: Gender) => void;
 }
 
 const DashboardContext = createContext<DashboardContextValue | null>(null);
@@ -101,60 +97,23 @@ export function DashboardProvider({
   const theme = resolveDashboardTheme(gender);
 
   // --- Digital (Ruang Fokus) ---
-  const toggleDigitalPresetActive = useCallback((key: DigitalPresetKey) => {
-    const preset = DIGITAL_PRESETS.find((item) => item.key === key);
-    if (!preset) return;
-
-    setTasks((prev) => {
-      const exists = prev.some((task) => task.presetKey === key);
-      if (exists) {
-        return prev.filter((task) => task.presetKey !== key);
-      }
-      return [
-        ...prev,
-        {
-          id: `digital-${key}`,
-          title: preset.title,
-          category: "digital",
-          meta: preset.defaultMeta,
-          completed: false,
-          presetKey: key,
-        },
-      ];
-    });
-  }, []);
-
-  const setDigitalPresetCompleted = useCallback(
-    (key: DigitalPresetKey, completed: boolean, customMeta?: string) => {
+  const completeDigitalSession = useCallback(
+    (key: DigitalPresetKey, customMeta?: string) => {
       const preset = DIGITAL_PRESETS.find((item) => item.key === key);
       if (!preset) return;
 
-      setTasks((prev) => {
-        const exists = prev.some((task) => task.presetKey === key);
-        if (exists) {
-          return prev.map((task) =>
-            task.presetKey === key
-              ? {
-                  ...task,
-                  completed,
-                  meta: customMeta ?? task.meta,
-                }
-              : task
-          );
-        }
-        if (!completed) return prev;
-        return [
-          ...prev,
-          {
-            id: `digital-${key}`,
-            title: preset.title,
-            category: "digital",
-            meta: customMeta ?? preset.defaultMeta,
-            completed: true,
-            presetKey: key,
-          },
-        ];
-      });
+      const id = `digital-${key}-${nextTaskIdRef.current++}`;
+      setTasks((prev) => [
+        ...prev,
+        {
+          id,
+          title: preset.title,
+          category: "digital",
+          meta: customMeta ?? preset.defaultMeta,
+          completed: true,
+          presetKey: key,
+        },
+      ]);
     },
     []
   );
@@ -199,7 +158,9 @@ export function DashboardProvider({
   const toggleTask = useCallback((taskId: string) => {
     setTasks((prev) =>
       prev.map((task) =>
-        task.id === taskId ? { ...task, completed: !task.completed } : task
+        task.id === taskId && task.category !== "digital"
+          ? { ...task, completed: !task.completed }
+          : task
       )
     );
   }, []);
@@ -259,6 +220,10 @@ export function DashboardProvider({
 
     setFuelTracker((prev) => ({ ...prev, waterGlasses: clamped }));
     setTasks((prev) => {
+      if (clamped <= 0) {
+        return prev.filter((task) => task.presetKey !== "water_2l");
+      }
+
       const exists = prev.some((task) => task.presetKey === "water_2l");
       if (exists) {
         return prev.map((task) =>
@@ -300,6 +265,12 @@ export function DashboardProvider({
 
       setFuelTracker((prev) => ({ ...prev, mealsDone: nextMeals }));
       setTasks((prevTasks) => {
+        if (count <= 0) {
+          return prevTasks.filter(
+            (task) => task.presetKey !== "healthy_meals_3x"
+          );
+        }
+
         const exists = prevTasks.some(
           (task) => task.presetKey === "healthy_meals_3x"
         );
@@ -381,8 +352,18 @@ export function DashboardProvider({
     }));
   }, []);
 
+  const updateUserGender = useCallback((nextGender: Gender) => {
+    setUser((prev) => ({
+      ...prev,
+      gender: nextGender,
+    }));
+  }, []);
+
   const stats = useMemo(() => calculateBerandaStats(tasks), [tasks]);
-  const orbStatuses = useMemo(() => deriveOrbStatuses(tasks), [tasks]);
+  const orbStatuses = useMemo(
+    () => deriveOrbStatuses(tasks, fuelTracker),
+    [tasks, fuelTracker]
+  );
   const streakDays =
     initialSnapshot.baseStreakDays + (stats.isStreakSafe ? 1 : 0);
 
@@ -414,8 +395,7 @@ export function DashboardProvider({
       stats,
       orbStatuses,
       calendarDays,
-      toggleDigitalPresetActive,
-      setDigitalPresetCompleted,
+      completeDigitalSession,
       addBodyTask,
       editBodyTask,
       toggleTask,
@@ -426,6 +406,7 @@ export function DashboardProvider({
       addSoulReading,
       editSoulReading,
       updateUserName,
+      updateUserGender,
     }),
     [
       user,
@@ -439,8 +420,7 @@ export function DashboardProvider({
       stats,
       orbStatuses,
       calendarDays,
-      toggleDigitalPresetActive,
-      setDigitalPresetCompleted,
+      completeDigitalSession,
       addBodyTask,
       editBodyTask,
       toggleTask,
@@ -451,6 +431,7 @@ export function DashboardProvider({
       addSoulReading,
       editSoulReading,
       updateUserName,
+      updateUserGender,
     ]
   );
 
