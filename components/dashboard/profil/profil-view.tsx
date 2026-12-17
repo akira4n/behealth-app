@@ -147,7 +147,12 @@ export function ProfilView() {
 
   async function handleConfirmLogout() {
     setLoggingOut(true);
-    await logoutAction();
+    try {
+      await logoutAction();
+      window.location.assign("/");
+    } catch {
+      setLoggingOut(false);
+    }
   }
 
   return (
