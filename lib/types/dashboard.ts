@@ -21,6 +21,34 @@ export type BodyUnit = "menit" | "rep";
 
 export type KanbanStatus = "todo" | "in_progress" | "done";
 
+export type AiCoachMood = "default" | "tired" | "boost" | "gap";
+
+export type AiCoachActionId =
+  | "add_water"
+  | "add_stretch"
+  | "add_soul"
+  | "open_fokus"
+  | "open_recap";
+
+export type AiCoachActionVariant = "emerald" | "blue" | "amber" | "outline";
+
+export interface AiCoachAction {
+  id: AiCoachActionId;
+  label: string;
+  variant: AiCoachActionVariant;
+}
+
+export interface AiCoachSnapshot {
+  logDate: string;
+  refreshCount: number;
+  maxRefreshes: number;
+  speech: string;
+  burnoutSummary: string;
+  actions: AiCoachAction[];
+  source: "gemini" | "fallback";
+  updatedAtIso: string;
+}
+
 export interface FocusKanbanCard {
   id: string;
   title: string;
@@ -98,4 +126,5 @@ export interface BerandaSnapshot {
   kanbanCards: FocusKanbanCard[];
   history27Days: CalendarDayRecord[];
   todayMeta: CalendarDayMeta;
+  aiCoach: AiCoachSnapshot;
 }

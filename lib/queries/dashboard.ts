@@ -5,10 +5,16 @@ import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import {
   dailyActivities,
+  dailyAiCoachLogs,
   dailyFuelLogs,
   focusKanbanCards,
   holidayRestDays,
 } from "@/lib/db/schema";
+import {
+  buildInitialCoachSnapshot,
+  MAX_DAILY_AI_REFRESHES,
+  parseStoredCoachActions,
+} from "@/lib/ai/coach";
 import {
   buildCalendarDayMetaFromIso,
   getTodayIsoInTimeZone,
@@ -24,6 +30,8 @@ import type {
   FuelTrackerState,
 } from "@/lib/types/dashboard";
 import {
+  calculateBerandaStats,
+  deriveOrbStatuses,
   formatBodyMetric,
   formatSoulReadingMeta,
   FUEL_PRESETS,
@@ -161,6 +169,7 @@ export async function getTodayRhythm(): Promise<BerandaSnapshot> {
     olderFuelRows,
     restRows,
     kanbanRows,
+    aiCoachRows,
   ] = await Promise.all([
     // 1. Detail lengkap hanya untuk 28 hari terakhir (hari ini + 27 hari lalu)
     db
@@ -223,6 +232,17 @@ export async function getTodayRhythm(): Promise<BerandaSnapshot> {
       .from(focusKanbanCards)
       .where(eq(focusKanbanCards.userId, user.id))
       .orderBy(asc(focusKanbanCards.position), asc(focusKanbanCards.createdAt)),
+    db
+      .select()
+      .from(dailyAiCoachLogs)
+      .where(
+        and(
+          eq(dailyAiCoachLogs.userId, user.id),
+          eq(dailyAiCoachLogs.logDate, todayIso)
+        )
+      )
+      .limit(1)
+      .catch(() => []),
   ]);
 
   const activitiesByDate = new Map<string, ActivityRow[]>();
@@ -387,6 +407,35 @@ export async function getTodayRhythm(): Promise<BerandaSnapshot> {
     status: row.status,
   }));
 
+  const storedCoach = aiCoachRows[0];
+  const todayStats = calculateBerandaStats(todayTasks);
+  const todayStreakDays =
+    streakEval.baseStreakDays + (todayStats.isStreakSafe ? 1 : 0);
+
+  const aiCoach = storedCoach
+    ? {
+        logDate: storedCoach.logDate,
+        refreshCount: storedCoach.refreshCount,
+        maxRefreshes: MAX_DAILY_AI_REFRESHES,
+        speech: storedCoach.speech,
+        burnoutSummary: storedCoach.burnoutSummary,
+        actions: parseStoredCoachActions(storedCoach.actionsJson),
+        source: storedCoach.source,
+        updatedAtIso: storedCoach.updatedAt.toISOString(),
+      }
+    : buildInitialCoachSnapshot(
+        todayIso,
+        user.name,
+        user.gender,
+        todayStreakDays,
+        streakEval.holidayQuotaLeft,
+        streakEval.holidayQuotaMax,
+        fuelTracker,
+        deriveOrbStatuses(todayTasks),
+        todayTasks,
+        history27Days
+      );
+
   return {
     user: {
       name: user.name,
@@ -403,5 +452,6 @@ export async function getTodayRhythm(): Promise<BerandaSnapshot> {
     kanbanCards,
     history27Days,
     todayMeta: buildCalendarDayMetaFromIso(todayIso, todayIso),
+    aiCoach,
   };
 }
