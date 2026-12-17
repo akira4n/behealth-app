@@ -18,7 +18,8 @@ import {
 import { z } from "zod";
 
 export const MAX_DAILY_AI_REFRESHES = 2;
-const GEMINI_TIMEOUT_MS = 5500;
+const GEMINI_ATTEMPT_TIMEOUT_MS = 10000;
+const GEMINI_TOTAL_BUDGET_MS = 15000;
 
 export interface CoachContextInput {
   userName: string;
@@ -108,9 +109,9 @@ export function buildRuleBasedCoach(ctx: CoachContextInput): AiCoachLlmOutput {
       burnoutSummary,
       actions: [
         ctx.waterGlasses < 8
-          ? { id: "add_water", label: "+1 Gelas Air", variant: "emerald" }
-          : { id: "add_soul", label: "+ Baca Santai 5 Hal", variant: "emerald" },
-        { id: "open_fokus", label: "Eye Detox", variant: "blue" },
+          ? { id: "add_water", label: "Catat Air di Fuel", variant: "emerald" }
+          : { id: "add_soul", label: "Buka Pilar Soul", variant: "emerald" },
+        { id: "open_fokus", label: "Buka Eye Detox", variant: "blue" },
       ],
     };
   }
@@ -121,10 +122,10 @@ export function buildRuleBasedCoach(ctx: CoachContextInput): AiCoachLlmOutput {
       burnoutSummary,
       actions: [
         ctx.orbStatuses.body !== "done"
-          ? { id: "add_stretch", label: "+ Peregangan 10m", variant: "amber" }
+          ? { id: "add_stretch", label: "Gerak di Body", variant: "amber" }
           : { id: "open_fokus", label: "Mulai Sesi Fokus", variant: "blue" },
         ctx.waterGlasses < 8
-          ? { id: "add_water", label: "+1 Gelas Air", variant: "emerald" }
+          ? { id: "add_water", label: "Catat Air di Fuel", variant: "emerald" }
           : { id: "open_recap", label: "Lihat Recap", variant: "outline" },
       ],
     };
@@ -139,19 +140,19 @@ export function buildRuleBasedCoach(ctx: CoachContextInput): AiCoachLlmOutput {
     const actions: AiCoachAction[] = [];
 
     if (ctx.waterGlasses < 8) {
-      actions.push({ id: "add_water", label: "+1 Gelas Air", variant: "emerald" });
+      actions.push({ id: "add_water", label: "Catat Air di Fuel", variant: "emerald" });
     }
     if (ctx.orbStatuses.body !== "done" && actions.length < 2) {
       actions.push({
         id: "add_stretch",
-        label: "+ Peregangan 10m",
+        label: "Gerak di Body",
         variant: "amber",
       });
     }
     if (ctx.orbStatuses.soul !== "done" && actions.length < 2) {
       actions.push({
         id: "add_soul",
-        label: "+ Baca 5 Halaman",
+        label: "Catat Bacaan Soul",
         variant: "emerald",
       });
     }
@@ -180,10 +181,10 @@ export function buildRuleBasedCoach(ctx: CoachContextInput): AiCoachLlmOutput {
       (p) => ctx.orbStatuses[p] !== "done"
     );
     const actionMap: Record<PillarCategory, AiCoachAction> = {
-      fuel: { id: "add_water", label: "+1 Gelas Air", variant: "emerald" },
-      body: { id: "add_stretch", label: "+ Peregangan 10m", variant: "amber" },
-      soul: { id: "add_soul", label: "+ Baca 5 Halaman", variant: "emerald" },
-      digital: { id: "open_fokus", label: "Sesi Fokus 15m", variant: "blue" },
+      fuel: { id: "add_water", label: "Catat Air di Fuel", variant: "emerald" },
+      body: { id: "add_stretch", label: "Gerak di Body", variant: "amber" },
+      soul: { id: "add_soul", label: "Catat Bacaan Soul", variant: "emerald" },
+      digital: { id: "open_fokus", label: "Buka Ruang Fokus", variant: "blue" },
     };
     return {
       speech: `Tinggal 1 pilar lagi (${lastMissing?.toUpperCase() ?? "Soul"}) untuk capai Hari Sempurna 4/4! Satu langkah lagi beres.`,
@@ -201,8 +202,8 @@ export function buildRuleBasedCoach(ctx: CoachContextInput): AiCoachLlmOutput {
       speech: `Fokus ${titleHint}tadi keren! Tapi airmu baru ${ctx.waterGlasses}/8 gelas dan pilar Body belum aktif. Yuk minum dulu & lemesin bahu 10 menit.`,
       burnoutSummary,
       actions: [
-        { id: "add_water", label: "+1 Gelas Air", variant: "emerald" },
-        { id: "add_stretch", label: "+ Peregangan 10m", variant: "amber" },
+        { id: "add_water", label: "Catat Air di Fuel", variant: "emerald" },
+        { id: "add_stretch", label: "Gerak di Body", variant: "amber" },
       ],
     };
   }
@@ -212,7 +213,7 @@ export function buildRuleBasedCoach(ctx: CoachContextInput): AiCoachLlmOutput {
       speech: `Halo ${ctx.userName}! Air minum hari ini baru ${ctx.waterGlasses}/8 gelas. Mulai dari hal paling gampang dulu yuk—minum segelas air atau fokus ringan.`,
       burnoutSummary,
       actions: [
-        { id: "add_water", label: "+1 Gelas Air", variant: "emerald" },
+        { id: "add_water", label: "Catat Air di Fuel", variant: "emerald" },
         { id: "open_fokus", label: "Buka Ruang Fokus", variant: "blue" },
       ],
     };
@@ -223,28 +224,129 @@ export function buildRuleBasedCoach(ctx: CoachContextInput): AiCoachLlmOutput {
     burnoutSummary,
     actions: [
       ctx.orbStatuses.body !== "done"
-        ? { id: "add_stretch", label: "+ Peregangan 10m", variant: "amber" }
-        : { id: "add_soul", label: "+ Baca 5 Halaman", variant: "emerald" },
-      { id: "open_fokus", label: "Ruang Fokus", variant: "blue" },
+        ? { id: "add_stretch", label: "Gerak di Body", variant: "amber" }
+        : { id: "add_soul", label: "Catat Bacaan Soul", variant: "emerald" },
+      { id: "open_fokus", label: "Buka Ruang Fokus", variant: "blue" },
     ],
   };
 }
 
-function resolveGeminiEndpoint(apiKey: string): string {
-  const encodedKey = encodeURIComponent(apiKey);
-  if (apiKey.startsWith("AQ.")) {
-    return `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodedKey}`;
+function parseGeminiApiKeys(): string[] {
+  const combined = [
+    process.env.GEMINI_API_KEYS ?? "",
+    process.env.GEMINI_API_KEY ?? "",
+  ].join(",");
+
+  const unique = new Set<string>();
+  for (const part of combined.split(/[\s,;]+/)) {
+    const cleaned = part.trim().replace(/^["']|["']$/g, "");
+    if (cleaned.length > 0) {
+      unique.add(cleaned);
+    }
   }
-  return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodedKey}`;
+  return Array.from(unique);
+}
+
+function resolveGeminiEndpoints(apiKey: string): string[] {
+  const encodedKey = encodeURIComponent(apiKey);
+  const aiStudioUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodedKey}`;
+  const aiPlatformUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3.5-flash-lite:generateContent?key=${encodedKey}`;
+
+  if (apiKey.startsWith("AQ.")) {
+    return [aiStudioUrl, aiPlatformUrl];
+  }
+  return [aiStudioUrl];
+}
+
+async function callGeminiEndpoint(
+  endpoint: string,
+  prompt: string,
+  timeoutMs: number
+): Promise<{ ok: true; data: AiCoachLlmOutput } | { ok: false; retryAlt: boolean }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 512,
+          responseMimeType: "application/json",
+        },
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const errSnippet = (await response.text().catch(() => ""))
+        .replace(/\s+/g, " ")
+        .slice(0, 260);
+      console.warn(
+        `[BeHealth Coach] Gemini HTTP ${response.status}: ${errSnippet || response.statusText}`
+      );
+      return {
+        ok: false,
+        retryAlt: response.status === 403 || response.status === 404 || response.status === 400,
+      };
+    }
+
+    const payload = (await response.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> };
+      }>;
+    };
+    const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) {
+      console.warn("[BeHealth Coach] Gemini returned empty candidate text.");
+      return { ok: false, retryAlt: false };
+    }
+
+    const parsedJson: unknown = JSON.parse(rawText);
+    const validated = aiCoachLlmOutputSchema.safeParse(parsedJson);
+    if (!validated.success) {
+      console.warn(
+        "[BeHealth Coach] Gemini JSON failed schema validation:",
+        validated.error.issues[0]?.message ?? "invalid structure"
+      );
+      return { ok: false, retryAlt: false };
+    }
+
+    return { ok: true, data: validated.data };
+  } catch (err) {
+    const reason =
+      err instanceof Error ? `${err.name}: ${err.message}` : "unknown error";
+    console.warn(`[BeHealth Coach] Gemini request failed (${reason}).`);
+    return { ok: false, retryAlt: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGeminiWithKey(
+  apiKey: string,
+  prompt: string,
+  timeoutMs: number
+): Promise<AiCoachLlmOutput | null> {
+  const endpoints = resolveGeminiEndpoints(apiKey);
+  for (let i = 0; i < endpoints.length; i++) {
+    const res = await callGeminiEndpoint(endpoints[i], prompt, timeoutMs);
+    if (res.ok) return res.data;
+    if (!res.retryAlt) return null;
+  }
+  return null;
 }
 
 export async function generateAiCoachAdvice(
   ctx: CoachContextInput
 ): Promise<AiCoachLlmOutput & { source: "gemini" | "fallback" }> {
   const fallback = buildRuleBasedCoach(ctx);
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKeys = parseGeminiApiKeys();
 
-  if (!apiKey) {
+  if (apiKeys.length === 0) {
     return { ...fallback, source: "fallback" };
   }
 
@@ -269,58 +371,41 @@ export async function generateAiCoachAdvice(
     `  "speech": "1-2 kalimat ramah maksimal 240 karakter",`,
     `  "burnoutSummary": "1 kalimat evaluasi 7 hari maksimal 200 karakter",`,
     `  "actions": [`,
-    `    { "id": "add_water" | "add_stretch" | "add_soul" | "open_fokus" | "open_recap", "label": "teks tombol singkat <= 28 karakter", "variant": "emerald" | "blue" | "amber" | "outline" }`,
+    `    { "id": "add_water" | "add_stretch" | "add_soul" | "open_fokus" | "open_recap", "label": "teks tombol navigasi singkat <= 28 karakter (tanpa awalan + karena tombol membuka halaman pilar)", "variant": "emerald" | "blue" | "amber" | "outline" }`,
     `  ] (minimal 1, maksimal 2 item)`,
     `}`,
   ].join("\n");
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  const startIndex = Math.floor(Math.random() * apiKeys.length);
+  const deadline = Date.now() + GEMINI_TOTAL_BUDGET_MS;
 
-  try {
-    const response = await fetch(resolveGeminiEndpoint(apiKey), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 320,
-          responseMimeType: "application/json",
-        },
-      }),
-      signal: controller.signal,
-    });
+  for (let offset = 0; offset < apiKeys.length; offset++) {
+    const remainingBudget = deadline - Date.now();
+    if (remainingBudget < 800) break;
 
-    if (!response.ok) {
-      return { ...fallback, source: "fallback" };
+    const keyIndex = (startIndex + offset) % apiKeys.length;
+    const timeoutMs = Math.min(GEMINI_ATTEMPT_TIMEOUT_MS, remainingBudget);
+    const result = await callGeminiWithKey(
+      apiKeys[keyIndex],
+      prompt,
+      timeoutMs
+    );
+
+    if (result) {
+      return {
+        ...result,
+        source: "gemini",
+      };
     }
 
-    const payload = (await response.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-    const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      return { ...fallback, source: "fallback" };
+    if (offset + 1 < apiKeys.length) {
+      console.warn(
+        `[BeHealth Coach] Key #${keyIndex + 1}/${apiKeys.length} gagal, mencoba key berikutnya...`
+      );
     }
-
-    const parsedJson: unknown = JSON.parse(rawText);
-    const validated = aiCoachLlmOutputSchema.safeParse(parsedJson);
-    if (!validated.success) {
-      return { ...fallback, source: "fallback" };
-    }
-
-    return {
-      ...validated.data,
-      source: "gemini",
-    };
-  } catch {
-    return { ...fallback, source: "fallback" };
-  } finally {
-    clearTimeout(timer);
   }
+
+  return { ...fallback, source: "fallback" };
 }
 
 export function buildInitialCoachSnapshot(
