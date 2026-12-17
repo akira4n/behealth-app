@@ -82,16 +82,24 @@ const PILLAR_BAR_COLORS: Record<PillarCategory, string> = {
   soul: "var(--violet)",
 };
 
+function formatCoachUpdatedTime(iso: string): string | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  const timeText = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+  return `${timeText} WIB`;
+}
+
 export function BeHealthBuddyBubble() {
   const router = useRouter();
   const {
     aiCoach,
     aiCoachLoading,
     refreshAiCoach,
-    fuelTracker,
-    setWaterGlasses,
-    addBodyTask,
-    addSoulReading,
     calendarDays,
   } = useDashboard();
 
@@ -104,6 +112,10 @@ export function BeHealthBuddyBubble() {
     aiCoach.maxRefreshes - aiCoach.refreshCount
   );
   const isQuotaExhausted = remainingRefreshes <= 0;
+  const updatedTimeLabel = useMemo(
+    () => formatCoachUpdatedTime(aiCoach.updatedAtIso),
+    [aiCoach.updatedAtIso]
+  );
 
   const pillar7dPercentages = useMemo(() => {
     const last7 = calendarDays.slice(-7);
@@ -136,21 +148,13 @@ export function BeHealthBuddyBubble() {
   function handleQuickAction(action: AiCoachAction) {
     switch (action.id) {
       case "add_water":
-        setWaterGlasses(Math.min(8, fuelTracker.waterGlasses + 1));
+        router.push("/dashboard/pemulihan/fuel");
         break;
       case "add_stretch":
-        addBodyTask({
-          title: "Peregangan Leher & Bahu",
-          value: 10,
-          unit: "menit",
-        });
+        router.push("/dashboard/pemulihan/body");
         break;
       case "add_soul":
-        addSoulReading({
-          readingType: "buku",
-          title: "Bacaan Ringan",
-          pages: 5,
-        });
+        router.push("/dashboard/pemulihan/soul");
         break;
       case "open_fokus":
         router.push("/dashboard/fokus");
@@ -194,8 +198,14 @@ export function BeHealthBuddyBubble() {
             <BeHealthBuddyAvatar thinking={aiCoachLoading} />
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="buddy-name-pill">BeHealth Buddy</span>
-              <span className="buddy-quota-text">
+              <span
+                className={cn(
+                  "buddy-quota-text",
+                  remainingRefreshes <= 1 && "is-low"
+                )}
+              >
                 Sisa {remainingRefreshes}/{aiCoach.maxRefreshes}
+                {updatedTimeLabel ? ` • ${updatedTimeLabel}` : ""}
               </span>
             </div>
           </div>
