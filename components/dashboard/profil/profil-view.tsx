@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
   LogOut,
   Mail,
   Pencil,
@@ -14,17 +17,43 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Modal } from "@/components/ui/modal";
 import { TactileButton } from "@/components/ui/tactile-button";
 import { useDashboard } from "@/components/dashboard/dashboard-provider";
-import { updateProfileNameSchema } from "@/lib/validators/dashboard";
+import { cn } from "@/lib/utils";
+import {
+  changePasswordSchema,
+  updateProfileNameSchema,
+} from "@/lib/validators/dashboard";
+import type { Gender } from "@/lib/types/dashboard";
+
+const GENDER_OPTIONS: readonly { value: Gender; label: string }[] = [
+  { value: "male", label: "Laki-laki" },
+  { value: "female", label: "Perempuan" },
+] as const;
 
 export function ProfilView() {
   const router = useRouter();
-  const { user, updateUserName } = useDashboard();
+  const { user, updateUserName, updateUserGender } = useDashboard();
 
   // --- Inline Name Edit ---
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(user.name);
   const [nameError, setNameError] = useState<string | null>(null);
   const [nameSuccess, setNameSuccess] = useState<string | null>(null);
+
+  // --- Inline Gender Edit ---
+  const [editingGender, setEditingGender] = useState(false);
+  const [genderDraft, setGenderDraft] = useState<Gender>(user.gender);
+  const [genderSuccess, setGenderSuccess] = useState<string | null>(null);
+
+  // --- Modal Ubah Password ---
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
   // --- Modal Logout ---
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
@@ -52,6 +81,53 @@ export function ProfilView() {
     setEditingName(false);
     setNameError(null);
     setNameSuccess("Nama berhasil diperbarui!");
+  }
+
+  function startEditGender() {
+    setGenderDraft(user.gender);
+    setGenderSuccess(null);
+    setEditingGender(true);
+  }
+
+  function handleSaveGender(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    updateUserGender(genderDraft);
+    setEditingGender(false);
+    setGenderSuccess("Gender & tema dashboard berhasil diperbarui!");
+  }
+
+  function openPasswordModal() {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setShowCurrent(false);
+    setShowNew(false);
+    setShowConfirm(false);
+    setPasswordError(null);
+    setPasswordSuccess(null);
+    setPasswordModalOpen(true);
+  }
+
+  function handleSavePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+    if (!parsed.success) {
+      setPasswordError(
+        parsed.error.issues[0]?.message ?? "Periksa kembali kata sandi kamu"
+      );
+      return;
+    }
+
+    setPasswordModalOpen(false);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordError(null);
+    setPasswordSuccess("Kata sandi berhasil diperbarui!");
   }
 
   function handleConfirmLogout() {
@@ -173,17 +249,121 @@ export function ProfilView() {
               </div>
             </div>
 
-            {/* Gender (read-only) */}
+            {/* Gender (bisa diedit) */}
             <div className="profil-info-row">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="profil-field-icon" aria-hidden="true">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <span className="profil-field-label">Gender</span>
-                  <strong className="profil-field-value">{genderLabel}</strong>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="profil-field-icon" aria-hidden="true">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="profil-field-label">Gender</span>
+                    {!editingGender ? (
+                      <strong className="profil-field-value">
+                        {genderLabel}
+                      </strong>
+                    ) : null}
+                  </div>
                 </div>
+
+                {!editingGender ? (
+                  <button
+                    type="button"
+                    className="profil-edit-btn"
+                    onClick={startEditGender}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    <span>Edit Gender</span>
+                  </button>
+                ) : null}
               </div>
+
+              {editingGender ? (
+                <form
+                  onSubmit={handleSaveGender}
+                  className="mt-3 space-y-2.5"
+                >
+                  <div
+                    className="grid grid-cols-2 gap-2"
+                    role="radiogroup"
+                    aria-label="Pilih gender"
+                  >
+                    {GENDER_OPTIONS.map((opt) => {
+                      const active = genderDraft === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setGenderDraft(opt.value)}
+                          className={cn(
+                            "rounded-xl border px-3 py-2 text-xs font-extrabold transition-colors",
+                            active
+                              ? "border-emerald bg-emerald-tint text-emerald-ink"
+                              : "border-slate-strong/15 bg-white text-slate-body hover:bg-dash-canvas"
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingGender(false)}
+                      className="rounded-xl border border-slate-strong/15 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-body transition-colors hover:bg-dash-canvas"
+                    >
+                      Batal
+                    </button>
+                    <TactileButton type="submit" className="px-4 py-1.5 text-xs">
+                      Simpan Gender
+                    </TactileButton>
+                  </div>
+                </form>
+              ) : null}
+
+              {genderSuccess && !editingGender ? (
+                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>{genderSuccess}</span>
+                </p>
+              ) : null}
+            </div>
+
+            {/* Kata Sandi (via Pop-up Modal) */}
+            <div className="profil-info-row">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="profil-field-icon" aria-hidden="true">
+                    <KeyRound className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="profil-field-label">Kata Sandi</span>
+                    <strong className="profil-field-value tracking-widest">
+                      ••••••••
+                    </strong>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="profil-edit-btn"
+                  onClick={openPasswordModal}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Ubah Password</span>
+                </button>
+              </div>
+
+              {passwordSuccess ? (
+                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>{passwordSuccess}</span>
+                </p>
+              ) : null}
             </div>
           </div>
         </div>
@@ -199,6 +379,149 @@ export function ProfilView() {
           </button>
         </div>
       </GlassCard>
+
+      {/* Modal Ubah Password */}
+      <Modal
+        open={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+        title="Ubah Kata Sandi"
+        description="Masukkan kata sandi lama dan buat kata sandi baru minimal 8 karakter."
+      >
+        <form onSubmit={handleSavePassword} className="space-y-4" noValidate>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="profil-current-password"
+              className="block text-xs font-extrabold text-slate-strong"
+            >
+              Password Lama
+            </label>
+            <div className="dash-password-field">
+              <input
+                id="profil-current-password"
+                type={showCurrent ? "text" : "password"}
+                value={currentPassword}
+                onChange={(event) => {
+                  setCurrentPassword(event.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
+                placeholder="Masukkan password lama"
+                autoComplete="current-password"
+                autoFocus
+                className="dash-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrent((prev) => !prev)}
+                aria-label={
+                  showCurrent
+                    ? "Sembunyikan password lama"
+                    : "Lihat password lama"
+                }
+                className="dash-password-toggle"
+              >
+                {showCurrent ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="profil-new-password"
+              className="block text-xs font-extrabold text-slate-strong"
+            >
+              Password Baru
+            </label>
+            <div className="dash-password-field">
+              <input
+                id="profil-new-password"
+                type={showNew ? "text" : "password"}
+                value={newPassword}
+                onChange={(event) => {
+                  setNewPassword(event.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
+                placeholder="Minimal 8 karakter"
+                autoComplete="new-password"
+                className="dash-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNew((prev) => !prev)}
+                aria-label={
+                  showNew ? "Sembunyikan password baru" : "Lihat password baru"
+                }
+                className="dash-password-toggle"
+              >
+                {showNew ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="profil-confirm-password"
+              className="block text-xs font-extrabold text-slate-strong"
+            >
+              Konfirmasi Password Baru
+            </label>
+            <div className="dash-password-field">
+              <input
+                id="profil-confirm-password"
+                type={showConfirm ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
+                placeholder="Ulangi password baru"
+                autoComplete="new-password"
+                className="dash-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((prev) => !prev)}
+                aria-label={
+                  showConfirm
+                    ? "Sembunyikan konfirmasi password"
+                    : "Lihat konfirmasi password"
+                }
+                className="dash-password-toggle"
+              >
+                {showConfirm ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {passwordError ? (
+            <p className="text-xs font-bold text-amber-ink">{passwordError}</p>
+          ) : null}
+
+          <div className="flex items-center justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setPasswordModalOpen(false)}
+              className="rounded-xl border border-slate-strong/15 bg-white px-4 py-2 text-sm font-extrabold text-slate-body transition-colors hover:bg-dash-canvas"
+            >
+              Batal
+            </button>
+            <TactileButton type="submit" className="px-4 py-2 text-sm">
+              Simpan Password
+            </TactileButton>
+          </div>
+        </form>
+      </Modal>
 
       {/* Modal Konfirmasi Logout */}
       <Modal

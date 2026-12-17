@@ -66,6 +66,13 @@ function getStatusPillText(status: OrbStatus): string {
   }
 }
 
+const ACTIVE_WAVE_COLORS: Partial<
+  Record<PillarCategory, { back: string; front: string }>
+> = {
+  fuel: { back: "var(--emerald-glow)", front: "var(--emerald)" },
+  body: { back: "var(--amber-glow)", front: "var(--amber)" },
+};
+
 export function ReactiveOrbs() {
   const { orbStatuses } = useDashboard();
 
@@ -78,6 +85,7 @@ export function ReactiveOrbs() {
       {PILLAR_LIST.map((pillar) => {
         const status = orbStatuses[pillar];
         const label = PILLAR_LABELS[pillar];
+        const waveColors = status === "active" ? ACTIVE_WAVE_COLORS[pillar] : undefined;
 
         return (
           <Link
@@ -91,6 +99,31 @@ export function ReactiveOrbs() {
             aria-label={`Buka pilar ${label}`}
           >
             <div className="orb-visual">
+              {waveColors ? (
+                <span className="orb-liquid-clip" aria-hidden="true">
+                  <svg
+                    className="orb-wave-svg orb-wave-back"
+                    viewBox="0 0 200 40"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M0 10 Q25 2 50 10 T100 10 T150 10 T200 10 L200 40 L0 40 Z"
+                      fill={waveColors.back}
+                      fillOpacity="0.82"
+                    />
+                  </svg>
+                  <svg
+                    className="orb-wave-svg orb-wave-front"
+                    viewBox="0 0 200 40"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M0 11 Q25 19 50 11 T100 11 T150 11 T200 11 L200 40 L0 40 Z"
+                      fill={waveColors.front}
+                    />
+                  </svg>
+                </span>
+              ) : null}
               <PillarIcon category={pillar} />
               {status === "done" ? (
                 <span className="orb-badge-tick" aria-hidden="true">

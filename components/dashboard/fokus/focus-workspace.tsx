@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
@@ -50,12 +56,10 @@ function formatCompletedMeta(mode: DigitalPresetKey, minutes: number): string {
 }
 
 export function FocusWorkspace() {
-  const { gender, tasks, setDigitalPresetCompleted } = useDashboard();
+  const { gender, tasks, completeDigitalSession } = useDashboard();
 
-  const [selectedMode, setSelectedMode] = useState<DigitalPresetKey | null>(
-    null
-  );
-  const [modeNotice, setModeNotice] = useState<string | null>(null);
+  const [selectedMode, setSelectedMode] =
+    useState<DigitalPresetKey>("focus_work");
 
   const [durationMinutes, setDurationMinutes] = useState<number>(25);
   const [secondsLeft, setSecondsLeft] = useState<number>(25 * 60);
@@ -67,9 +71,12 @@ export function FocusWorkspace() {
   const [customError, setCustomError] = useState<string | null>(null);
 
   const [tabGuard, setTabGuard] = useState<boolean>(true);
-  const [autoCheckDigital, setAutoCheckDigital] = useState<boolean>(true);
   const [tabSwitchCount, setTabSwitchCount] = useState<number>(0);
 
+  // Menandai sesi yang benar-benar dimulai user agar hanya selesai timer hingga 00:00 yang tercatat
+  const hasActiveRunRef = useRef<boolean>(false);
+
+  const isEffectivelyRunning = isRunning && secondsLeft > 0;
   const totalSeconds = durationMinutes * 60;
   const elapsedPct =
     totalSeconds === 0
@@ -80,6 +87,7 @@ export function FocusWorkspace() {
   // Tutup overlay otomatis bila Next.js 16 <Activity> menyembunyikan rute
   useLayoutEffect(() => {
     return () => {
+      hasActiveRunRef.current = false;
       setTimerOverlayOpen(false);
       setIsRunning(false);
     };
@@ -94,6 +102,7 @@ export function FocusWorkspace() {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        hasActiveRunRef.current = false;
         setIsRunning(false);
         setTimerOverlayOpen(false);
       }
@@ -107,37 +116,34 @@ export function FocusWorkspace() {
   }, [timerOverlayOpen]);
 
   useEffect(() => {
-    if (!isRunning || !selectedMode) return;
+    if (!isEffectivelyRunning) return;
 
-    const activeMode = selectedMode;
     const interval = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setIsRunning(false);
-          if (autoCheckDigital) {
-            setDigitalPresetCompleted(
-              activeMode,
-              true,
-              formatCompletedMeta(activeMode, durationMinutes)
-            );
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [
-    isRunning,
-    selectedMode,
-    autoCheckDigital,
-    durationMinutes,
-    setDigitalPresetCompleted,
-  ]);
+  }, [isEffectivelyRunning]);
+
+  // Catat sesi selesai otomatis HANYA ketika timer yang benar-benar berjalan menyentuh 00:00
+  useEffect(() => {
+    if (secondsLeft === 0 && hasActiveRunRef.current) {
+      hasActiveRunRef.current = false;
+      completeDigitalSession(
+        selectedMode,
+        formatCompletedMeta(selectedMode, durationMinutes)
+      );
+    }
+  }, [secondsLeft, selectedMode, durationMinutes, completeDigitalSession]);
 
   useEffect(() => {
-    if (!tabGuard || !isRunning) return;
+    if (
+      !tabGuard ||
+      !isEffectivelyRunning ||
+      selectedMode !== "focus_work"
+    ) {
+      return;
+    }
 
     function handleVisibilityChange() {
       if (document.hidden) {
@@ -148,15 +154,17 @@ export function FocusWorkspace() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () =>
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, [tabGuard, isRunning]);
+  }, [tabGuard, isEffectivelyRunning, selectedMode]);
 
   const handleSelectMode = useCallback((mode: DigitalPresetKey) => {
+    hasActiveRunRef.current = false;
     setSelectedMode(mode);
-    setModeNotice(null);
     setIsRunning(false);
+    setTabSwitchCount(0);
   }, []);
 
   const handleSelectDuration = useCallback((mins: number) => {
+    hasActiveRunRef.current = false;
     setIsRunning(false);
     setDurationMinutes(mins);
     setSecondsLeft(mins * 60);
@@ -179,6 +187,7 @@ export function FocusWorkspace() {
       return;
     }
 
+    hasActiveRunRef.current = false;
     setIsRunning(false);
     setDurationMinutes(parsed);
     setSecondsLeft(parsed * 60);
@@ -187,22 +196,16 @@ export function FocusWorkspace() {
   }
 
   function handleStartSession() {
-    if (!selectedMode) {
-      setModeNotice(
-        "Pilih kategori terlebih dahulu: Istirahat Mata / Detox atau Fokus Kerja."
-      );
-      return;
-    }
-
-    setModeNotice(null);
     if (secondsLeft === 0) {
       setSecondsLeft(durationMinutes * 60);
     }
+    hasActiveRunRef.current = true;
     setIsRunning(true);
     setTimerOverlayOpen(true);
   }
 
   function handleCloseOverlay() {
+    hasActiveRunRef.current = false;
     setIsRunning(false);
     setTimerOverlayOpen(false);
   }
@@ -214,39 +217,39 @@ export function FocusWorkspace() {
   for (const task of tasks) {
     if (
       task.category === "digital" &&
+      task.completed &&
       (task.presetKey === "eye_detox" || task.presetKey === "focus_work")
     ) {
       digitalTaskMap.set(task.presetKey, {
-        completed: task.completed,
+        completed: true,
         meta: task.meta,
       });
     }
   }
 
-  const selectedEntry = selectedMode
-    ? digitalTaskMap.get(selectedMode)
-    : undefined;
-  const isSelectedCompleted = Boolean(selectedEntry?.completed);
+  const isDigitalPillarDone =
+    Boolean(digitalTaskMap.get("eye_detox")?.completed) ||
+    Boolean(digitalTaskMap.get("focus_work")?.completed);
   const isCustomDuration = !PRESET_MINUTE_SET.has(durationMinutes);
   const isSessionFinished = secondsLeft === 0;
+  const isEyeDetox = selectedMode === "eye_detox";
 
-  const selectedModeTitle =
-    selectedMode === "eye_detox" ? "Istirahat Mata / Detox" : "Fokus Kerja";
+  const selectedModeTitle = isEyeDetox
+    ? "Istirahat Mata / Detox"
+    : "Fokus Kerja";
 
-  const timerStatusLabel = !selectedMode
-    ? "Pilih Kategori"
-    : isSessionFinished
-      ? "Sesi Selesai ✓"
-      : isRunning
-        ? selectedMode === "eye_detox"
-          ? "Sedang Detox"
-          : "Sedang Fokus"
-        : selectedMode === "eye_detox"
-          ? "Istirahat / Detox"
-          : "Fokus Kerja";
+  const timerStatusLabel = isSessionFinished
+    ? "Sesi Selesai ✓"
+    : isEffectivelyRunning
+      ? isEyeDetox
+        ? "Sedang Detox"
+        : "Sedang Fokus"
+      : isEyeDetox
+        ? "Istirahat / Detox"
+        : "Fokus Kerja";
 
   return (
-    <div className="space-y-5">
+    <div className="focus-workspace space-y-5" data-focus-mode={selectedMode}>
       {/* Bar Pilih Kategori Ringkas (2 Tombol) */}
       <GlassCard className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -298,31 +301,39 @@ export function FocusWorkspace() {
                     <Timer className="h-4 w-4" />
                   )}
                 </span>
-                <span className="focus-mode-label">{preset.title}</span>
-                {isDone ? (
-                  <span
-                    className="focus-mode-done"
-                    title="Sudah selesai hari ini"
-                  >
-                    <Check className="h-3 w-3" strokeWidth={3} />
-                    <span>Selesai</span>
+                <span className="focus-mode-copy">
+                  <span className="focus-mode-head">
+                    <span className="focus-mode-label">{preset.title}</span>
+                    {isDone ? (
+                      <span
+                        className="focus-mode-done"
+                        title="Sudah selesai hari ini"
+                      >
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                        <span>Selesai</span>
+                      </span>
+                    ) : null}
                   </span>
-                ) : null}
+                  <span className="focus-mode-desc">{preset.description}</span>
+                </span>
               </button>
             );
           })}
         </div>
-
-        {modeNotice ? (
-          <p className="rounded-xl bg-amber-tint px-3.5 py-2 text-xs font-extrabold text-amber-ink">
-            {modeNotice}
-          </p>
-        ) : null}
       </GlassCard>
 
       {/* Timer + Pilihan Waktu (15, 20, 25, 45 mnt, 1 jam + Edit) + Guard */}
       <GlassCard className="fokus-grid">
         <div className="flex flex-col items-center gap-4">
+          <span className="focus-active-pill">
+            {isEyeDetox ? (
+              <Eye className="h-3.5 w-3.5" />
+            ) : (
+              <Timer className="h-3.5 w-3.5" />
+            )}
+            <span>{selectedModeTitle}</span>
+          </span>
+
           <div className="flex flex-wrap items-center justify-center gap-2">
             {DURATION_PRESETS.map((preset) => (
               <button
@@ -443,6 +454,7 @@ export function FocusWorkspace() {
             <TactileButton
               variant="outline"
               onClick={() => {
+                hasActiveRunRef.current = false;
                 setIsRunning(false);
                 setSecondsLeft(durationMinutes * 60);
               }}
@@ -454,87 +466,60 @@ export function FocusWorkspace() {
         </div>
 
         <div className="focus-toggles">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={tabGuard}
-            className="toggle-pill-row"
-            onClick={() => setTabGuard((prev) => !prev)}
-          >
-            <div className="toggle-label-group">
+          {!isEyeDetox ? (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={tabGuard}
+              className="toggle-pill-row"
+              onClick={() => setTabGuard((prev) => !prev)}
+            >
+              <div className="toggle-label-group">
+                <span
+                  className={cn("live-pulse-dot", !tabGuard && "is-paused")}
+                />
+                <span>
+                  Tab Guard Aktif
+                  {tabSwitchCount > 0 ? ` (${tabSwitchCount}× pindah)` : ""}
+                </span>
+              </div>
               <span
-                className={cn("live-pulse-dot", !tabGuard && "is-paused")}
+                className={cn("switch-toggle", tabGuard && "is-on")}
+                aria-hidden="true"
               />
+            </button>
+          ) : (
+            <div className="focus-detox-note" role="status">
+              <Eye className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Tab Guard Aktif
-                {tabSwitchCount > 0 ? ` (${tabSwitchCount}× pindah)` : ""}
+                Mode istirahat aktif — jauhkan pandangan dari layar dan berkedip
+                perlahan selama sesi berlangsung.
               </span>
             </div>
-            <span
-              className={cn("switch-toggle", tabGuard && "is-on")}
-              aria-hidden="true"
-            />
-          </button>
+          )}
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={autoCheckDigital}
-            className="toggle-pill-row"
-            onClick={() => setAutoCheckDigital((prev) => !prev)}
-          >
-            <div className="toggle-label-group">
-              <span
-                className={cn(
-                  "live-pulse-dot",
-                  !autoCheckDigital && "is-paused"
-                )}
-              />
-              <span>Auto-Centang Sesi Selesai</span>
-            </div>
-            <span
-              className={cn("switch-toggle", autoCheckDigital && "is-on")}
-              aria-hidden="true"
-            />
-          </button>
-
-          <button
-            type="button"
+          {/* Info Pencatatan Otomatis (Read-Only) */}
+          <div
             className={cn(
-              "preset-done-pill justify-center py-2.5",
-              isSelectedCompleted && "is-checked"
+              "focus-pillar-status",
+              isDigitalPillarDone && "is-done"
             )}
-            onClick={() => {
-              if (!selectedMode) {
-                setModeNotice(
-                  "Pilih kategori terlebih dahulu sebelum menandai selesai."
-                );
-                return;
-              }
-              setModeNotice(null);
-              setDigitalPresetCompleted(
-                selectedMode,
-                !isSelectedCompleted,
-                formatCompletedMeta(selectedMode, durationMinutes)
-              );
-            }}
+            role="status"
           >
-            <Check className="h-4 w-4" strokeWidth={2.8} />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              {!selectedMode
-                ? "Pilih Kategori untuk Menandai Selesai"
-                : isSelectedCompleted
-                  ? `Tercatat Selesai (${selectedModeTitle})`
-                  : `Tandai Selesai (${selectedModeTitle})`}
+              {isDigitalPillarDone
+                ? "Pilar Digital tuntas — sesi timer hari ini sudah otomatis tercatat."
+                : "Otomatis tercatat selesai saat timer salah satu sesi berakhir."}
             </span>
-          </button>
+          </div>
         </div>
       </GlassCard>
 
       <FocusHistoryTable />
 
       {/* Pop-up Timer Fokus Layar Penuh (berlaku untuk Istirahat/Detox & Fokus Kerja) */}
-      {timerOverlayOpen && selectedMode && typeof document !== "undefined"
+      {timerOverlayOpen && typeof document !== "undefined"
         ? createPortal(
             <div
               className="focus-overlay-backdrop"
@@ -545,8 +530,9 @@ export function FocusWorkspace() {
               <div
                 className={cn(
                   "focus-overlay-card",
-                  selectedMode === "eye_detox" ? "mode-eye" : "mode-work"
+                  isEyeDetox ? "mode-eye" : "mode-work"
                 )}
+                data-focus-mode={selectedMode}
               >
                 <div className="flex items-center justify-between gap-3">
                   <span
@@ -598,8 +584,8 @@ export function FocusWorkspace() {
                       <span>
                         {isSessionFinished
                           ? "Selesai ✓"
-                          : isRunning
-                            ? selectedMode === "eye_detox"
+                          : isEffectivelyRunning
+                            ? isEyeDetox
                               ? "Istirahatkan Matamu"
                               : "Tetap Fokus"
                             : "Dijeda"}
@@ -614,21 +600,28 @@ export function FocusWorkspace() {
                 </div>
 
                 {isSessionFinished ? (
-                  <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-tint px-4 py-3 text-xs font-extrabold text-emerald-ink">
+                  <div className="focus-overlay-complete-banner">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>
-                      Sesi {selectedModeTitle} ({formatDurationLabel(durationMinutes)}) selesai!
+                      Sesi {selectedModeTitle} (
+                      {formatDurationLabel(durationMinutes)}) selesai &amp;
+                      otomatis tercatat!
                     </span>
                   </div>
                 ) : (
-                  <p className="text-center text-xs font-bold text-slate-muted">
-                    {selectedMode === "eye_detox"
-                      ? "Alihkan pandangan dari layar dan rilekskan matamu sampai waktu selesai."
-                      : "Singkirkan distraksi sejenak dan selesaikan satu target pada sesi ini."}
-                    {tabGuard && tabSwitchCount > 0
-                      ? ` • Tab berpindah ${tabSwitchCount}×`
-                      : ""}
-                  </p>
+                  <div className="space-y-1 text-center">
+                    <p className="text-xs font-bold text-slate-muted">
+                      {isEyeDetox
+                        ? "Alihkan pandangan dari layar dan rilekskan matamu sampai waktu selesai."
+                        : "Singkirkan distraksi sejenak dan selesaikan satu target pada sesi ini."}
+                      {!isEyeDetox && tabGuard && tabSwitchCount > 0
+                        ? ` • Tab berpindah ${tabSwitchCount}×`
+                        : ""}
+                    </p>
+                    <p className="text-[11px] font-extrabold text-slate-muted/80">
+                      Sesi ini otomatis tercatat selesai saat timer berakhir.
+                    </p>
+                  </div>
                 )}
 
                 <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
@@ -642,7 +635,7 @@ export function FocusWorkspace() {
                       <TactileButton
                         onClick={() => setIsRunning((prev) => !prev)}
                       >
-                        {isRunning ? (
+                        {isEffectivelyRunning ? (
                           <>
                             <Pause className="h-4 w-4" />
                             <span>Jeda</span>
@@ -658,6 +651,7 @@ export function FocusWorkspace() {
                       <TactileButton
                         variant="outline"
                         onClick={() => {
+                          hasActiveRunRef.current = false;
                           setIsRunning(false);
                           setSecondsLeft(durationMinutes * 60);
                         }}

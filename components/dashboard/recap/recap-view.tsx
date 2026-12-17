@@ -1,21 +1,15 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { toPng } from "html-to-image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toBlob } from "html-to-image";
 import {
   Calendar,
   CalendarRange,
-  Camera,
   Check,
   Copy,
   Download,
-  MessageCircle,
-  Send,
   Share2,
-  Smartphone,
   Sparkles,
-  Square,
-  Video,
 } from "lucide-react";
 import { GlassCard } from "@/components/ui/glass-card";
 import { TactileButton } from "@/components/ui/tactile-button";
@@ -23,12 +17,15 @@ import { useDashboard } from "@/components/dashboard/dashboard-provider";
 import {
   RecapCard,
   type RecapCardTheme,
-  type RecapFormat,
   type RecapPeriod,
+  type WeeklyPillarBreakdown,
   type WeeklyRecapSummary,
 } from "@/components/dashboard/recap/recap-card";
 import { cn, PILLAR_LABELS } from "@/lib/utils";
-import type { CompletedTaskLog, PillarCategory } from "@/lib/types/dashboard";
+import type { PillarCategory } from "@/lib/types/dashboard";
+
+const CARD_BASE_WIDTH = 360;
+const CARD_BASE_HEIGHT = 640;
 
 const CARD_THEMES: readonly {
   key: RecapCardTheme;
@@ -49,6 +46,8 @@ function shortDateFromFull(fullDateLabel: string): string {
 export function RecapView() {
   const { user, theme, streakDays, stats, calendarDays } = useDashboard();
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [previewScale, setPreviewScale] = useState<number>(1);
 
   // 7 hari terakhir untuk pilihan Harian dan ringkasan Mingguan
   const last7Days = useMemo(() => calendarDays.slice(-7), [calendarDays]);
@@ -56,7 +55,6 @@ export function RecapView() {
 
   const [period, setPeriod] = useState<RecapPeriod>("daily");
   const [selectedDateIso, setSelectedDateIso] = useState<string>(todayIso);
-  const [format, setFormat] = useState<RecapFormat>("story");
   const [cardTheme, setCardTheme] = useState<RecapCardTheme>(
     theme === "lavender" ? "lavender" : "mint"
   );
@@ -80,8 +78,13 @@ export function RecapView() {
       soul: 0,
     };
 
-    const seenTitles = new Set<string>();
-    const highlights: CompletedTaskLog[] = [];
+    const breakdown: WeeklyPillarBreakdown = {
+      digital: { eyeDetoxMinutes: 0, focusWorkMinutes: 0 },
+      body: { totalReps: 0, totalMinutes: 0 },
+      fuel: { waterLiters: 0, totalMeals: 0 },
+      soul: { bukuPages: 0, kitabSuciPages: 0, artikelPages: 0 },
+    };
+
     let totalTasks = 0;
     let activeDays = 0;
 
@@ -90,12 +93,50 @@ export function RecapView() {
         activeDays += 1;
       }
       totalTasks += day.completedTasks.length;
+
       for (const task of day.completedTasks) {
         pillarCounts[task.category] += 1;
-        const dedupeKey = `${task.category}-${task.title}`;
-        if (!seenTitles.has(dedupeKey)) {
-          seenTitles.add(dedupeKey);
-          highlights.push(task);
+        const lowerTitle = task.title.toLowerCase();
+        const lowerMeta = task.meta.toLowerCase();
+        const firstNumMatch = lowerMeta.match(/\d+/);
+        const firstNum = firstNumMatch
+          ? Number.parseInt(firstNumMatch[0], 10)
+          : 0;
+
+        if (task.category === "digital") {
+          const mins = lowerMeta.includes("jam") ? firstNum * 60 : firstNum;
+          if (
+            lowerTitle.includes("detox") ||
+            lowerTitle.includes("istirahat")
+          ) {
+            breakdown.digital.eyeDetoxMinutes += mins;
+          } else {
+            breakdown.digital.focusWorkMinutes += mins;
+          }
+        } else if (task.category === "body") {
+          if (lowerMeta.includes("rep")) {
+            breakdown.body.totalReps += firstNum;
+          } else {
+            breakdown.body.totalMinutes += firstNum;
+          }
+        } else if (task.category === "fuel") {
+          if (lowerTitle.includes("minum") || lowerMeta.includes("gelas")) {
+            breakdown.fuel.waterLiters += firstNum * 0.25;
+          } else {
+            breakdown.fuel.totalMeals += firstNum;
+          }
+        } else if (task.category === "soul") {
+          const pageMatch = lowerMeta.match(/(\d+)\s*halaman/);
+          const pages = pageMatch
+            ? Number.parseInt(pageMatch[1], 10)
+            : firstNum;
+          if (lowerMeta.includes("kitab suci")) {
+            breakdown.soul.kitabSuciPages += pages;
+          } else if (lowerMeta.includes("artikel")) {
+            breakdown.soul.artikelPages += pages;
+          } else {
+            breakdown.soul.bukuPages += pages;
+          }
         }
       }
     }
@@ -119,7 +160,7 @@ export function RecapView() {
         isToday: day.isToday,
       })),
       pillarCounts,
-      highlights,
+      breakdown,
     };
   }, [last7Days]);
 
@@ -139,7 +180,12 @@ export function RecapView() {
       return `🌿 BeHealth Recap Harian — ${selectedDailyRecord.fullDateLabel}\n🔥 Streak ${streakDays} Hari • ${selectedDailyRecord.completedTasks.length} Aktivitas Selesai\n\n${listText}\n\n#BeHealthRecap #RitmeSehat`;
     }
 
-    return `🌿 BeHealth Recap Mingguan (${weeklySummary.rangeLabel})\n🔥 Streak ${streakDays} Hari • ${weeklySummary.totalTasks} Pencapaian (${weeklySummary.activeDays}/7 Hari Aktif)\n\n• Digital: ${weeklySummary.pillarCounts.digital} sesi\n• Body: ${weeklySummary.pillarCounts.body} aktivitas\n• Fuel: ${weeklySummary.pillarCounts.fuel} catatan\n• Soul: ${weeklySummary.pillarCounts.soul} bacaan\n\n#BeHealthRecap #RitmeSehat`;
+    const { digital, body, fuel, soul } = weeklySummary.breakdown;
+    const litersText = Number(fuel.waterLiters.toFixed(2)).toLocaleString(
+      "id-ID"
+    );
+
+    return `🌿 BeHealth Recap Mingguan (${weeklySummary.rangeLabel})\n🔥 Streak ${streakDays} Hari • ${weeklySummary.totalTasks} Pencapaian (${weeklySummary.activeDays}/7 Hari Aktif)\n\n• Digital: Istirahat mata ${digital.eyeDetoxMinutes} mnt • Fokus kerja ${digital.focusWorkMinutes} mnt\n• Body: ${body.totalReps} rep • ${body.totalMinutes} mnt\n• Fuel: Minum ${litersText} L • Makan ${fuel.totalMeals} kali\n• Soul: Buku ${soul.bukuPages} hal • Kitab Suci ${soul.kitabSuciPages} hal • Artikel ${soul.artikelPages} hal\n\n#BeHealthRecap #RitmeSehat`;
   }, [period, selectedDailyRecord, streakDays, weeklySummary]);
 
   const fileName =
@@ -156,19 +202,32 @@ export function RecapView() {
     );
   }
 
-  async function renderCardDataUrl(): Promise<string | null> {
+  async function renderCardBlob(): Promise<Blob | null> {
     if (!cardRef.current) return null;
-    return toPng(cardRef.current, {
-      cacheBust: true,
-      pixelRatio: 2,
+    // Yield agar state tombol "Memproses..." langsung ter-render sebelum capture
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+    return toBlob(cardRef.current, {
+      width: CARD_BASE_WIDTH,
+      height: CARD_BASE_HEIGHT,
+      pixelRatio: 3, // 360×3 = 1080, 640×3 = 1920 (exact 9:16 HD)
+      skipAutoScale: true,
+      style: {
+        animation: "none",
+        boxShadow: "none",
+        borderRadius: "0px",
+      },
     });
   }
 
-  function triggerDownload(dataUrl: string) {
+  function triggerDownload(blob: Blob) {
+    const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.download = fileName;
-    link.href = dataUrl;
+    link.href = objectUrl;
     link.click();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }
 
   async function copyCaptionQuiet(): Promise<boolean> {
@@ -185,9 +244,9 @@ export function RecapView() {
   async function handleDownloadPng() {
     setIsExporting(true);
     try {
-      const dataUrl = await renderCardDataUrl();
-      if (!dataUrl) return;
-      triggerDownload(dataUrl);
+      const blob = await renderCardBlob();
+      if (!blob) return;
+      triggerDownload(blob);
       setStatusNotice(`Gambar PNG berhasil diunduh (${fileName}).`);
     } catch {
       setStatusNotice(
@@ -201,11 +260,9 @@ export function RecapView() {
   async function handleNativeShare() {
     setIsExporting(true);
     try {
-      const dataUrl = await renderCardDataUrl();
-      if (!dataUrl) return;
+      const blob = await renderCardBlob();
+      if (!blob) return;
 
-      const response = await fetch(dataUrl);
-      const blob = await response.blob();
       const file = new File([blob], fileName, { type: "image/png" });
 
       if (
@@ -224,11 +281,11 @@ export function RecapView() {
       }
 
       // Fallback desktop: unduh PNG + salin caption
-      triggerDownload(dataUrl);
+      triggerDownload(blob);
       const copied = await copyCaptionQuiet();
       setStatusNotice(
         copied
-          ? "Kartu PNG diunduh & caption disalin! Siap diunggah ke Instagram, TikTok, WhatsApp, atau media sosial pilihanmu."
+          ? "Kartu PNG diunduh & caption disalin! Siap dibagikan ke media sosial pilihanmu."
           : "Kartu PNG diunduh! Kamu bisa langsung mengunggahnya ke media sosial pilihanmu."
       );
     } catch (error) {
@@ -242,42 +299,27 @@ export function RecapView() {
     }
   }
 
-  async function handleSocialPlatformShare(
-    platform: "instagram" | "tiktok" | "whatsapp" | "x"
-  ) {
-    setIsExporting(true);
-    try {
-      if (platform === "instagram" || platform === "tiktok") {
-        const dataUrl = await renderCardDataUrl();
-        if (dataUrl) triggerDownload(dataUrl);
-        await copyCaptionQuiet();
-        const label = platform === "instagram" ? "Instagram" : "TikTok";
-        setStatusNotice(
-          `Kartu PNG telah diunduh & caption disalin! Buka ${label} lalu pilih gambar ${fileName} dari galerimu.`
-        );
-        return;
-      }
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
 
-      if (platform === "whatsapp") {
-        const dataUrl = await renderCardDataUrl();
-        if (dataUrl) triggerDownload(dataUrl);
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(shareCaption)}`;
-        window.open(waUrl, "_blank", "noopener,noreferrer");
-        setStatusNotice(
-          "WhatsApp dibuka dengan teks recap & kartu PNG ikut diunduh untuk dilampirkan."
-        );
-        return;
-      }
+    const updateScale = () => {
+      const availableWidth = Math.max(0, stageEl.clientWidth - 20);
+      const nextScale = Math.min(
+        1,
+        Math.max(0.55, availableWidth / CARD_BASE_WIDTH)
+      );
+      setPreviewScale((prev) =>
+        Math.abs(prev - nextScale) < 0.005 ? prev : nextScale
+      );
+    };
 
-      const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareCaption)}`;
-      window.open(xUrl, "_blank", "noopener,noreferrer");
-      setStatusNotice("Jendela berbagi X / Twitter telah dibuka.");
-    } catch {
-      setStatusNotice("Gagal menyiapkan konten bagikan. Coba Unduh PNG.");
-    } finally {
-      setIsExporting(false);
-    }
-  }
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(stageEl);
+
+    return () => observer.disconnect();
+  }, []);
 
   if (!selectedDailyRecord) return null;
 
@@ -291,8 +333,8 @@ export function RecapView() {
               Buat Kartu Pencapaian
             </h3>
             <p className="mt-1 text-sm font-semibold text-slate-muted">
-              Pilih periode harian atau mingguan, atur format &amp; warna kartu,
-              lalu generate untuk dibagikan ke media sosial favoritmu.
+              Pilih periode harian atau mingguan, atur warna kartu Story
+              (9:16), lalu generate untuk dibagikan.
             </p>
           </div>
 
@@ -368,45 +410,7 @@ export function RecapView() {
             </div>
           ) : null}
 
-          {/* 2. Format Rasio Kartu */}
-          <div className="space-y-2">
-            <span className="recap-control-label">Format Kartu</span>
-            <div
-              className="recap-segment-grid"
-              role="radiogroup"
-              aria-label="Pilih format rasio kartu"
-            >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={format === "story"}
-                onClick={() => setFormat("story")}
-                className={cn(
-                  "recap-segment-btn",
-                  format === "story" && "active"
-                )}
-              >
-                <Smartphone className="h-4 w-4" />
-                <span>Story (9:16)</span>
-              </button>
-
-              <button
-                type="button"
-                role="radio"
-                aria-checked={format === "feed"}
-                onClick={() => setFormat("feed")}
-                className={cn(
-                  "recap-segment-btn",
-                  format === "feed" && "active"
-                )}
-              >
-                <Square className="h-4 w-4" />
-                <span>Feed (4:5)</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 3. Tema Visual Kartu */}
+          {/* 2. Tema Visual Kartu */}
           <div className="space-y-2">
             <span className="recap-control-label">Tema Warna Kartu</span>
             <div className="recap-theme-grid">
@@ -452,11 +456,11 @@ export function RecapView() {
         <GlassCard className="space-y-4">
           <div>
             <h4 className="font-display text-base font-bold text-slate-strong">
-              Unduh &amp; Bagikan ke Media Sosial
+              Unduh &amp; Bagikan
             </h4>
             <p className="mt-0.5 text-xs font-semibold text-slate-muted">
-              Simpan sebagai gambar PNG tajam atau bagikan langsung ke
-              Instagram, TikTok, WhatsApp, X, dan aplikasi lainnya.
+              Simpan gambar PNG HD (1080×1920) atau bagikan langsung lewat menu
+              berbagi perangkatmu.
             </p>
           </div>
 
@@ -479,48 +483,6 @@ export function RecapView() {
               <Share2 className="h-4 w-4" />
               <span>Bagikan Sekarang</span>
             </TactileButton>
-          </div>
-
-          <div className="recap-social-grid">
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={() => handleSocialPlatformShare("instagram")}
-              className="recap-social-btn social-ig"
-            >
-              <Camera className="h-4 w-4" />
-              <span>Instagram</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={() => handleSocialPlatformShare("tiktok")}
-              className="recap-social-btn social-tt"
-            >
-              <Video className="h-4 w-4" />
-              <span>TikTok</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={() => handleSocialPlatformShare("whatsapp")}
-              className="recap-social-btn social-wa"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>WhatsApp</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={() => handleSocialPlatformShare("x")}
-              className="recap-social-btn social-x"
-            >
-              <Send className="h-4 w-4" />
-              <span>X / Twitter</span>
-            </button>
           </div>
 
           <button
@@ -556,28 +518,38 @@ export function RecapView() {
           <span className="text-xs font-extrabold uppercase tracking-wide text-slate-muted">
             Pratinjau Kartu
           </span>
-          <span className="recap-stage-badge">
-            {format === "story"
-              ? "Story 9:16 • 720×1280px"
-              : "Feed 4:5 • 720×900px"}
-          </span>
+          <span className="recap-stage-badge">Story 9:16 • 1080×1920px</span>
         </div>
 
-        <div className="recap-stage-canvas">
-          <RecapCard
-            ref={cardRef}
-            period={period}
-            format={format}
-            cardTheme={cardTheme}
-            userName={user.name}
-            motto={user.motto}
-            gender={user.gender}
-            streakDays={streakDays}
-            isStreakSafe={stats.isStreakSafe}
-            dailyRecord={selectedDailyRecord}
-            weeklySummary={weeklySummary}
-            animatePulseKey={generatedKey}
-          />
+        <div ref={stageRef} className="recap-stage-canvas">
+          <div
+            className="recap-scale-frame"
+            style={{
+              width: `${Math.round(CARD_BASE_WIDTH * previewScale)}px`,
+              height: `${Math.round(CARD_BASE_HEIGHT * previewScale)}px`,
+            }}
+          >
+            <div
+              className="recap-scale-inner"
+              style={{
+                transform: `scale(${previewScale})`,
+              }}
+            >
+              <RecapCard
+                ref={cardRef}
+                period={period}
+                cardTheme={cardTheme}
+                userName={user.name}
+                motto={user.motto}
+                gender={user.gender}
+                streakDays={streakDays}
+                isStreakSafe={stats.isStreakSafe}
+                dailyRecord={selectedDailyRecord}
+                weeklySummary={weeklySummary}
+                animatePulseKey={generatedKey}
+              />
+            </div>
+          </div>
         </div>
       </GlassCard>
     </div>

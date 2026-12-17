@@ -7,6 +7,7 @@ import type {
   DashboardTheme,
   DigitalPresetKey,
   FuelPresetKey,
+  FuelTrackerState,
   Gender,
   HeatmapLevel,
   MealSlot,
@@ -156,6 +157,16 @@ export function calculateBerandaStats(tasks: DashboardTask[]): BerandaStats {
 
     activePillarsCount += 1;
     const pillarDone = pillarTasks.filter((task) => task.completed).length;
+
+    // Pilar Digital & Body tuntas apabila minimal 1 sesi/aktivitas diselesaikan
+    if (pillar === "digital" || pillar === "body") {
+      if (pillarDone >= 1) {
+        partialRatioSum += 1;
+        completedPillarsCount += 1;
+      }
+      continue;
+    }
+
     partialRatioSum += pillarDone / pillarTasks.length;
 
     if (pillarDone === pillarTasks.length) {
@@ -181,15 +192,36 @@ export function calculateBerandaStats(tasks: DashboardTask[]): BerandaStats {
 }
 
 export function deriveOrbStatuses(
-  tasks: DashboardTask[]
+  tasks: DashboardTask[],
+  fuelTracker?: FuelTrackerState
 ): Record<PillarCategory, OrbStatus> {
   const statuses = {} as Record<PillarCategory, OrbStatus>;
 
   for (const pillar of PILLAR_LIST) {
+    if (pillar === "fuel" && fuelTracker) {
+      const mealsCount =
+        (fuelTracker.mealsDone.pagi ? 1 : 0) +
+        (fuelTracker.mealsDone.siang ? 1 : 0) +
+        (fuelTracker.mealsDone.malam ? 1 : 0);
+
+      if (fuelTracker.waterGlasses <= 0 && mealsCount <= 0) {
+        statuses.fuel = "dim";
+      } else if (fuelTracker.waterGlasses >= 8 && mealsCount >= 3) {
+        statuses.fuel = "done";
+      } else {
+        statuses.fuel = "active";
+      }
+      continue;
+    }
+
     const categoryTasks = tasks.filter((task) => task.category === pillar);
     if (categoryTasks.length === 0) {
       statuses[pillar] = "dim";
-    } else if (categoryTasks.every((task) => task.completed)) {
+    } else if (
+      pillar === "digital" || pillar === "body"
+        ? categoryTasks.some((task) => task.completed)
+        : categoryTasks.every((task) => task.completed)
+    ) {
       statuses[pillar] = "done";
     } else {
       statuses[pillar] = "active";
