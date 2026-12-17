@@ -2600,7 +2600,7 @@ button.hero-float-chip:hover {
   flex: 1;
 }
 
-.streak-flame-svg {
+.streak-deck-card .streak-flame-svg {
   width: 108px;
   height: 124px;
   display: block;
@@ -3623,7 +3623,7 @@ button.hero-float-chip:hover {
     font-size: 16px;
   }
 
-  .streak-flame-svg {
+  .streak-deck-card .streak-flame-svg {
     width: 82px;
     height: 96px;
   }

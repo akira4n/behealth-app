@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { TactileButton } from "@/components/ui/tactile-button";
+import { registerAction } from "@/lib/actions/auth";
 import type { Gender } from "@/lib/types/dashboard";
 import { cn, resolveDashboardTheme } from "@/lib/utils";
 import { registerSchema } from "@/lib/validators/auth";
@@ -27,7 +27,6 @@ const GENDER_OPTIONS: readonly {
 ];
 
 export function RegisterForm() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [gender, setGender] = useState<Gender>("male");
@@ -38,16 +37,18 @@ export function RegisterForm() {
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<RegisterField, string>>
   >({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const theme = resolveDashboardTheme(gender);
 
   function clearFieldError(field: RegisterField) {
+    if (formError) setFormError(null);
     if (!fieldErrors[field]) return;
     setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const parsed = registerSchema.safeParse({
@@ -78,8 +79,35 @@ export function RegisterForm() {
     }
 
     setFieldErrors({});
+    setFormError(null);
     setIsSubmitting(true);
-    router.push("/dashboard");
+
+    try {
+      const result = await registerAction(parsed.data);
+      if (result) {
+        setIsSubmitting(false);
+        if (result.fieldErrors) {
+          setFieldErrors(
+            result.fieldErrors as Partial<Record<RegisterField, string>>
+          );
+        }
+        if (result.error) {
+          setFormError(result.error);
+        }
+      }
+    } catch (error) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "digest" in error &&
+        typeof (error as { digest?: unknown }).digest === "string" &&
+        (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+      ) {
+        throw error;
+      }
+      setIsSubmitting(false);
+      setFormError("Terjadi kesalahan saat mendaftar. Coba lagi sebentar.");
+    }
   }
 
   return (
@@ -298,6 +326,12 @@ export function RegisterForm() {
             </p>
           ) : null}
         </div>
+
+        {formError ? (
+          <p className="auth-error-text" role="alert">
+            {formError}
+          </p>
+        ) : null}
 
         <TactileButton
           type="submit"

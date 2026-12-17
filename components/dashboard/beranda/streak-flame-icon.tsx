@@ -20,6 +20,8 @@ export function StreakFlameIcon({
 
   return (
     <svg
+      width={size === "sm" ? 22 : 38}
+      height={size === "sm" ? 22 : 38}
       className={cn(
         "streak-flame-svg",
         size === "sm" ? "streak-flame-sm" : "streak-flame-md",
