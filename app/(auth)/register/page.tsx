@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { RegisterForm } from "@/components/auth/register-form";
+import { RedirectIfAuthenticated } from "@/components/auth/redirect-if-authenticated";
 
 export const metadata: Metadata = {
   title: "Daftar — BeHealth",
@@ -8,5 +10,12 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
-  return <RegisterForm />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <RedirectIfAuthenticated />
+      </Suspense>
+      <RegisterForm />
+    </>
+  );
 }

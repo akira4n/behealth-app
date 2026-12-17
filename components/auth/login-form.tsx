@@ -2,17 +2,16 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { TactileButton } from "@/components/ui/tactile-button";
+import { loginAction } from "@/lib/actions/auth";
 import { cn } from "@/lib/utils";
 import { loginSchema } from "@/lib/validators/auth";
 
 type LoginField = "email" | "password";
 
 export function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -20,14 +19,16 @@ export function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<LoginField, string>>
   >({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function clearFieldError(field: LoginField) {
+    if (formError) setFormError(null);
     if (!fieldErrors[field]) return;
     setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const parsed = loginSchema.safeParse({
@@ -49,8 +50,33 @@ export function LoginForm() {
     }
 
     setFieldErrors({});
+    setFormError(null);
     setIsSubmitting(true);
-    router.push("/dashboard");
+
+    try {
+      const result = await loginAction(parsed.data);
+      if (result) {
+        setIsSubmitting(false);
+        if (result.fieldErrors) {
+          setFieldErrors(result.fieldErrors as Partial<Record<LoginField, string>>);
+        }
+        if (result.error) {
+          setFormError(result.error);
+        }
+      }
+    } catch (error) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "digest" in error &&
+        typeof (error as { digest?: unknown }).digest === "string" &&
+        (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+      ) {
+        throw error;
+      }
+      setIsSubmitting(false);
+      setFormError("Terjadi kesalahan saat masuk. Coba lagi sebentar.");
+    }
   }
 
   return (
@@ -148,6 +174,12 @@ export function LoginForm() {
             <span>Ingat saya</span>
           </label>
         </div>
+
+        {formError ? (
+          <p className="auth-error-text" role="alert">
+            {formError}
+          </p>
+        ) : null}
 
         <TactileButton
           type="submit"
