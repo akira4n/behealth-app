@@ -13,8 +13,27 @@ import type {
 } from "@/lib/types/dashboard";
 
 export type RecapPeriod = "daily" | "weekly";
-export type RecapFormat = "story" | "feed";
 export type RecapCardTheme = "mint" | "lavender" | "midnight" | "sunrise";
+
+export interface WeeklyPillarBreakdown {
+  digital: {
+    eyeDetoxMinutes: number;
+    focusWorkMinutes: number;
+  };
+  body: {
+    totalReps: number;
+    totalMinutes: number;
+  };
+  fuel: {
+    waterLiters: number;
+    totalMeals: number;
+  };
+  soul: {
+    bukuPages: number;
+    kitabSuciPages: number;
+    artikelPages: number;
+  };
+}
 
 export interface WeeklyRecapSummary {
   rangeLabel: string;
@@ -28,12 +47,11 @@ export interface WeeklyRecapSummary {
     isToday: boolean;
   }[];
   pillarCounts: Record<PillarCategory, number>;
-  highlights: CompletedTaskLog[];
+  breakdown: WeeklyPillarBreakdown;
 }
 
 interface RecapCardProps {
   period: RecapPeriod;
-  format: RecapFormat;
   cardTheme: RecapCardTheme;
   userName: string;
   motto: string;
@@ -64,7 +82,6 @@ export const RecapCard = forwardRef<HTMLDivElement, RecapCardProps>(
   function RecapCard(
     {
       period,
-      format,
       cardTheme,
       userName,
       motto,
@@ -78,11 +95,10 @@ export const RecapCard = forwardRef<HTMLDivElement, RecapCardProps>(
     ref
   ) {
     const isDaily = period === "daily";
-    const isStory = format === "story";
 
     const dailyItems = dailyRecord.completedTasks;
     const dailyPillarsDone = new Set(dailyItems.map((item) => item.category));
-    const maxDailyList = isStory ? 6 : 4;
+    const maxDailyList = 6;
     const visibleDailyItems = dailyItems.slice(0, maxDailyList);
     const hiddenDailyCount = Math.max(
       0,
@@ -93,8 +109,6 @@ export const RecapCard = forwardRef<HTMLDivElement, RecapCardProps>(
       1,
       ...weeklySummary.days.map((day) => day.count)
     );
-    const maxHighlights = isStory ? 4 : 2;
-    const visibleHighlights = weeklySummary.highlights.slice(0, maxHighlights);
 
     return (
       <div
@@ -103,7 +117,7 @@ export const RecapCard = forwardRef<HTMLDivElement, RecapCardProps>(
         className={cn(
           "recap-card",
           `recap-theme-${cardTheme}`,
-          isStory ? "recap-format-story" : "recap-format-feed"
+          "recap-format-story"
         )}
       >
         {/* Ambient Decorative Circles */}
@@ -299,51 +313,113 @@ export const RecapCard = forwardRef<HTMLDivElement, RecapCardProps>(
                 })}
               </div>
 
-              {/* 4-Pillar Summary Grid */}
+              {/* 4-Pillar Structured Metrics Grid */}
+              <div className="recap-section-label">Ringkasan 4 Pilar</div>
               <div className="recap-week-pillars">
-                {PILLARS.map((pillar) => (
-                  <div key={pillar} className="recap-week-pillar-item">
+                <div className="recap-week-pillar-item">
+                  <div className="recap-wp-head">
                     <span
-                      className={cn("recap-wp-icon", `dot-${pillar}`)}
+                      className="recap-wp-icon dot-digital"
                       aria-hidden="true"
                     >
-                      <PillarMiniIcon category={pillar} />
+                      <PillarMiniIcon category="digital" />
                     </span>
-                    <div className="min-w-0">
-                      <span className="recap-wp-label">
-                        {PILLAR_LABELS[pillar]}
-                      </span>
-                      <strong className="recap-wp-count">
-                        {weeklySummary.pillarCounts[pillar]} selesai
+                    <span className="recap-wp-title">Digital</span>
+                  </div>
+                  <div className="recap-wp-rows">
+                    <div className="recap-wp-row">
+                      <span>Istirahat mata</span>
+                      <strong>
+                        {weeklySummary.breakdown.digital.eyeDetoxMinutes} mnt
+                      </strong>
+                    </div>
+                    <div className="recap-wp-row">
+                      <span>Fokus kerja</span>
+                      <strong>
+                        {weeklySummary.breakdown.digital.focusWorkMinutes} mnt
                       </strong>
                     </div>
                   </div>
-                ))}
-              </div>
-
-              {/* Weekly Highlights */}
-              {visibleHighlights.length > 0 ? (
-                <div className="recap-highlights-wrap">
-                  <div className="recap-section-label">Sorotan Minggu Ini</div>
-                  <ul className="recap-task-list">
-                    {visibleHighlights.map((item) => (
-                      <li key={item.id} className="recap-task-row">
-                        <span
-                          className={cn(
-                            "recap-task-dot",
-                            `dot-${item.category}`
-                          )}
-                          aria-hidden="true"
-                        >
-                          <Check className="h-2.5 w-2.5" strokeWidth={3.2} />
-                        </span>
-                        <span className="recap-task-title">{item.title}</span>
-                        <span className="recap-task-meta">{item.meta}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-              ) : null}
+
+                <div className="recap-week-pillar-item">
+                  <div className="recap-wp-head">
+                    <span className="recap-wp-icon dot-body" aria-hidden="true">
+                      <PillarMiniIcon category="body" />
+                    </span>
+                    <span className="recap-wp-title">Body</span>
+                  </div>
+                  <div className="recap-wp-rows">
+                    <div className="recap-wp-row">
+                      <span>Repetisi</span>
+                      <strong>
+                        {weeklySummary.breakdown.body.totalReps} rep
+                      </strong>
+                    </div>
+                    <div className="recap-wp-row">
+                      <span>Durasi</span>
+                      <strong>
+                        {weeklySummary.breakdown.body.totalMinutes} mnt
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="recap-week-pillar-item">
+                  <div className="recap-wp-head">
+                    <span className="recap-wp-icon dot-fuel" aria-hidden="true">
+                      <PillarMiniIcon category="fuel" />
+                    </span>
+                    <span className="recap-wp-title">Fuel</span>
+                  </div>
+                  <div className="recap-wp-rows">
+                    <div className="recap-wp-row">
+                      <span>Minum</span>
+                      <strong>
+                        {Number(
+                          weeklySummary.breakdown.fuel.waterLiters.toFixed(2)
+                        ).toLocaleString("id-ID")}{" "}
+                        L
+                      </strong>
+                    </div>
+                    <div className="recap-wp-row">
+                      <span>Makan</span>
+                      <strong>
+                        {weeklySummary.breakdown.fuel.totalMeals} kali
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="recap-week-pillar-item">
+                  <div className="recap-wp-head">
+                    <span className="recap-wp-icon dot-soul" aria-hidden="true">
+                      <PillarMiniIcon category="soul" />
+                    </span>
+                    <span className="recap-wp-title">Soul</span>
+                  </div>
+                  <div className="recap-wp-rows">
+                    <div className="recap-wp-row">
+                      <span>Buku</span>
+                      <strong>
+                        {weeklySummary.breakdown.soul.bukuPages} hal
+                      </strong>
+                    </div>
+                    <div className="recap-wp-row">
+                      <span>Kitab Suci</span>
+                      <strong>
+                        {weeklySummary.breakdown.soul.kitabSuciPages} hal
+                      </strong>
+                    </div>
+                    <div className="recap-wp-row">
+                      <span>Artikel</span>
+                      <strong>
+                        {weeklySummary.breakdown.soul.artikelPages} hal
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
