@@ -255,7 +255,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
           <div className="rail-footer">
             <Link href="/" className="rail-back-btn">
-              &larr; Landing Page
+              Landing Page
             </Link>
             <Link href="/dashboard/profil" className="rail-user-pill">
               <div className="rail-avatar">{user.initial}</div>
