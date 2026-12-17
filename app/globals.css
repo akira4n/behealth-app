@@ -4668,6 +4668,412 @@
       padding: 22px 18px;
     }
   }
+
+  /* ==========================================================================
+     HOLIDAY QUOTA INTERACTIVE CHIP & INFO MODAL
+     ========================================================================== */
+  .metric-chip-interactive {
+    cursor: pointer;
+    text-align: left;
+    transition:
+      transform 0.16s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .metric-chip-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--emerald);
+    box-shadow: 0 8px 18px rgba(16, 185, 129, 0.12);
+  }
+
+  [data-theme="lavender"] .metric-chip-interactive:hover {
+    border-color: var(--cewek-violet);
+    box-shadow: 0 8px 18px rgba(168, 85, 247, 0.14);
+  }
+
+  .holiday-chip-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--violet-tint);
+    color: var(--violet-ink);
+    flex-shrink: 0;
+  }
+
+  .holiday-ticket-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .holiday-ticket-slot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r-sm);
+    border: 1.5px solid var(--border);
+  }
+
+  .holiday-ticket-slot.is-available {
+    background: var(--emerald-tint);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: var(--emerald-ink);
+  }
+
+  [data-theme="lavender"] .holiday-ticket-slot.is-available {
+    background: var(--violet-tint);
+    border-color: rgba(168, 85, 247, 0.35);
+    color: var(--violet-ink);
+  }
+
+  .holiday-ticket-slot.is-used {
+    background: var(--slate-surface);
+    border-style: dashed;
+    color: var(--slate-muted);
+    opacity: 0.78;
+  }
+
+  .holiday-ticket-slot strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .holiday-ticket-slot small {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  .holiday-reset-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--r-sm);
+    background: var(--blue-tint);
+    border: 1.5px solid rgba(28, 176, 246, 0.28);
+    color: var(--blue-ink);
+  }
+
+  .holiday-reset-title {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+
+  .holiday-reset-box p {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .holiday-reset-box p strong {
+    display: inline;
+    font-weight: 800;
+  }
+
+  .holiday-info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r-sm);
+    background: var(--dash-canvas);
+    border: 1px solid var(--border);
+    color: var(--slate-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* ==========================================================================
+     RUANG FOKUS — STANDALONE KANBAN BOARD
+     ========================================================================== */
+  .kanban-board-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .kanban-board-card:hover {
+    transform: none;
+  }
+
+  .kanban-board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .kanban-head-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--blue-tint);
+    color: var(--blue-ink);
+    flex-shrink: 0;
+  }
+
+  [data-theme="lavender"] .kanban-head-icon {
+    background: var(--violet-tint);
+    color: var(--violet-ink);
+  }
+
+  .kanban-add-form {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .kanban-columns-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  .kanban-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 170px;
+    padding: 12px;
+    border-radius: var(--r-md);
+    background: var(--dash-canvas);
+    border: 1.5px solid var(--border);
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .kanban-column.is-drag-over {
+    border-color: var(--blue);
+    border-style: dashed;
+    background: var(--blue-tint);
+    box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.14);
+  }
+
+  [data-theme="lavender"] .kanban-column.is-drag-over {
+    border-color: var(--cewek-violet);
+    background: var(--violet-tint);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.14);
+  }
+
+  .kanban-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kanban-col-header h4 {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--slate);
+  }
+
+  .kanban-col-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .kanban-dot-todo {
+    background: var(--blue);
+  }
+
+  .kanban-dot-progress {
+    background: var(--amber);
+  }
+
+  .kanban-dot-done {
+    background: var(--emerald);
+  }
+
+  .kanban-col-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--r-pill);
+    background: var(--white);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--slate-body);
+  }
+
+  .kanban-clear-btn {
+    background: transparent;
+    border: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--slate-muted);
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .kanban-clear-btn:hover {
+    color: var(--rose-danger-ink);
+    background: var(--rose-danger-tint);
+  }
+
+  .kanban-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .kanban-empty-note {
+    padding: 18px 10px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate-muted);
+  }
+
+  .kanban-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px 12px;
+    border-radius: var(--r-sm);
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-bottom-width: 3px;
+    cursor: grab;
+    transition:
+      transform 0.12s ease,
+      border-color 0.15s ease,
+      opacity 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .kanban-item:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
+  }
+
+  .kanban-item:active {
+    cursor: grabbing;
+  }
+
+  .kanban-item.is-dragging {
+    opacity: 0.45;
+  }
+
+  .kanban-item.is-done {
+    background: rgba(255, 255, 255, 0.78);
+  }
+
+  .kanban-item.is-done .kanban-item-title {
+    text-decoration: line-through;
+    color: var(--slate-muted);
+  }
+
+  .kanban-item-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .kanban-drag-grip {
+    margin-top: 2px;
+    color: var(--slate-dim);
+    flex-shrink: 0;
+  }
+
+  .kanban-item-title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--slate);
+    word-break: break-word;
+  }
+
+  .kanban-item-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px solid var(--slate-surface);
+  }
+
+  .kanban-icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--dash-canvas);
+    color: var(--slate-body);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .kanban-icon-btn:hover {
+    background: var(--white);
+    border-color: var(--blue);
+    color: var(--blue-ink);
+  }
+
+  .kanban-icon-btn.is-confirm:hover {
+    border-color: var(--emerald);
+    background: var(--emerald-tint);
+    color: var(--emerald-ink);
+  }
+
+  .kanban-icon-btn.is-danger:hover {
+    border-color: var(--rose-danger);
+    background: var(--rose-danger-tint);
+    color: var(--rose-danger-ink);
+  }
+
+  @media (max-width: 900px) {
+    .metric-chip-interactive {
+      text-align: center;
+    }
+
+    .kanban-columns-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .kanban-column {
+      min-height: auto;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .kanban-add-form {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .holiday-ticket-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 }
 
 /* ==========================================================================
