@@ -101,7 +101,7 @@ behealth-app/
 
 ### 2. Instalasi & Konfigurasi Environment
 ```bash
-git clone <repository-url>
+git clone https://github.com/akira4n/behealth-app
 cd behealth-app
 npm install
 ```
